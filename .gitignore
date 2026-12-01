@@ -1,0 +1,11 @@
+# LUNULA
+node_modules/
+dist/
+.wrangler/
+.env
+.env.*
+.dev.vars
+.kilo/command/
+.kilo/agent/
+playwright-report/
+test-results/

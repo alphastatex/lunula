@@ -1,0 +1,38 @@
+name = "lunula"
+main = "worker/src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "lunula"
+database_id = "34ee29cb-ca40-49eb-97bb-b9710390b695"
+migrations_dir = "worker/migrations"
+
+# Приватный бакет референсов (без публичного доступа).
+# Включается после активации R2 в Dashboard:
+#   [[r2_buckets]]
+#   binding = "REFERENCES"
+#   bucket_name = "lunula-references"
+# Без binding блок фото отвечает 503, остальная запись работает.
+
+# Локально Worker отдаёт статику из web/; в проде статика живёт на GitHub Pages.
+[assets]
+directory = "./web"
+binding = "ASSETS"
+
+[triggers]
+# Напоминания 24ч/2ч обрабатываются раз в 5 минут.
+crons = ["*/5 * * * *"]
+
+[vars]
+# Прод-окружение: ENVIRONMENT не задаётся => dev-bypass выключен.
+ALLOWED_ORIGINS = "http://localhost:8787,http://127.0.0.1:8787,https://alphastatex.github.io"
+# Чат владельца задаётся секретом: `wrangler secret put OWNER_CHAT_ID`.
+# Публичный URL Mini App для кнопки /start.
+MINIAPP_URL = "https://lunula.alphastatex.workers.dev/miniapp.html"
+
+# Локально: скопируйте .dev.vars.example -> .dev.vars
+# (ENVIRONMENT=development, ALLOW_DEV_BOOKING=true; файл не коммитится).
+# Секреты задаются через `wrangler secret put` (не коммитятся):
+#   BOT_TOKEN, ADMIN_SESSION_SECRET, TURNSTILE_SECRET, TELEGRAM_WEBHOOK_SECRET

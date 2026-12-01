@@ -1,0 +1,23 @@
+{
+  "name": "lunula",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LUNULA — nail-studio booking: landing + Telegram Mini App, Cloudflare Worker + D1",
+  "scripts": {
+    "dev": "wrangler dev",
+    "build": "node scripts/build.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "db:init": "wrangler d1 migrations apply lunula --local && wrangler d1 execute lunula --local --file=worker/seed.sql",
+    "admin:hash": "node scripts/admin-user.mjs",
+    "deploy:web": "npm run build",
+    "deploy:worker": "node scripts/check-wrangler.mjs && wrangler deploy"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "vitest": "^2.1.0",
+    "wrangler": "^3.90.0"
+  }
+}

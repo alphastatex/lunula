@@ -1,0 +1,225 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>LUNULA — админ-CRM</title>
+    <meta name="theme-color" content="#F4F1EC" />
+    <link rel="icon" href="./img/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./css/fonts.css" />
+    <link rel="stylesheet" href="./css/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/admin.css" />
+  </head>
+  <body class="admin">
+    <a class="skip-link" href="#main">К содержанию</a>
+
+    <div class="admin-shell">
+      <header class="admin-header">
+        <div class="admin-brand">
+          <span class="admin-brand__name">LUNULA</span>
+          <span class="admin-brand__label">Админ-CRM</span>
+        </div>
+        <div class="admin-header__actions">
+          <span class="admin-user" id="admin-user" hidden></span>
+          <button class="btn btn--ghost" id="logout" type="button" hidden>
+            Выйти
+          </button>
+        </div>
+      </header>
+
+      <main id="main">
+        <section class="login" id="login-view" aria-labelledby="login-title" hidden>
+          <div class="login__card">
+            <h1 class="login__title" id="login-title">Вход в админку</h1>
+            <p class="login__hint">Доступ только для владельца студии.</p>
+            <p class="notice notice--error" id="origin-warning" role="alert" hidden></p>
+            <form class="login__form" id="login-form" novalidate>
+              <div class="field">
+                <label for="login-username">Логин</label>
+                <input
+                  class="input"
+                  id="login-username"
+                  name="username"
+                  autocomplete="username"
+                  required
+                  maxlength="64"
+                />
+              </div>
+              <div class="field">
+                <label for="login-password">Пароль</label>
+                <input
+                  class="input"
+                  id="login-password"
+                  name="password"
+                  type="password"
+                  autocomplete="current-password"
+                  required
+                  maxlength="200"
+                />
+              </div>
+              <button class="btn btn--block" id="login-submit" type="submit">
+                Войти
+              </button>
+              <p class="notice notice--error" id="login-error" role="alert" hidden></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="admin-app" id="app-view" hidden>
+          <h1 class="visually-hidden">Админ-CRM LUNULA</h1>
+          <div class="admin-tabs" role="tablist" aria-label="Разделы админки">
+            <button
+              class="admin-tab"
+              id="tab-appointments"
+              type="button"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-appointments"
+              tabindex="0"
+            >
+              Записи
+            </button>
+            <button
+              class="admin-tab"
+              id="tab-schedule"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-schedule"
+              tabindex="-1"
+            >
+              График
+            </button>
+            <button
+              class="admin-tab"
+              id="tab-timeoff"
+              type="button"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-timeoff"
+              tabindex="-1"
+            >
+              Блокировки
+            </button>
+          </div>
+
+          <section
+            class="admin-panel"
+            id="panel-appointments"
+            role="tabpanel"
+            aria-labelledby="tab-appointments"
+            tabindex="0"
+          >
+            <div class="panel-head">
+              <h2 class="panel-title">Записи</h2>
+              <p class="panel-hint">Подтверждайте, завершайте и отменяйте визиты.</p>
+            </div>
+
+            <div class="toolbar">
+              <div class="field">
+                <label for="filter-from">С</label>
+                <input class="input" id="filter-from" type="date" />
+              </div>
+              <div class="field">
+                <label for="filter-to">По</label>
+                <input class="input" id="filter-to" type="date" />
+              </div>
+              <div class="field">
+                <label for="filter-master">Мастер</label>
+                <select class="select" id="filter-master"></select>
+              </div>
+              <div class="field">
+                <label for="filter-status">Статус</label>
+                <select class="select" id="filter-status">
+                  <option value="">Все статусы</option>
+                  <option value="pending">Ожидает</option>
+                  <option value="confirmed">Подтверждена</option>
+                  <option value="completed">Завершена</option>
+                  <option value="cancelled">Отменена</option>
+                  <option value="no_show">Неявка</option>
+                </select>
+              </div>
+            </div>
+
+            <p class="notice" id="appointments-notice" role="status" hidden></p>
+            <div class="appointments" id="appointments-list"></div>
+          </section>
+
+          <section
+            class="admin-panel"
+            id="panel-schedule"
+            role="tabpanel"
+            aria-labelledby="tab-schedule"
+            tabindex="0"
+            hidden
+          >
+            <div class="panel-head">
+              <h2 class="panel-title">График</h2>
+              <p class="panel-hint">Рабочие дни и часы сразу влияют на свободные слоты.</p>
+            </div>
+
+            <div class="toolbar toolbar--compact">
+              <div class="field">
+                <label for="schedule-master">Мастер</label>
+                <select class="select" id="schedule-master"></select>
+              </div>
+            </div>
+
+            <p class="notice" id="schedule-notice" role="status" hidden></p>
+            <div class="schedule" id="schedule-days"></div>
+            <div class="panel-actions">
+              <button class="btn" id="schedule-save" type="button">
+                Сохранить график
+              </button>
+            </div>
+          </section>
+
+          <section
+            class="admin-panel"
+            id="panel-timeoff"
+            role="tabpanel"
+            aria-labelledby="tab-timeoff"
+            tabindex="0"
+            hidden
+          >
+            <div class="panel-head">
+              <h2 class="panel-title">Блокировки</h2>
+              <p class="panel-hint">Обед, отпуск или личное время — слоты не появятся.</p>
+            </div>
+
+            <div class="toolbar toolbar--compact">
+              <div class="field">
+                <label for="timeoff-master">Мастер</label>
+                <select class="select" id="timeoff-master"></select>
+              </div>
+            </div>
+
+            <p class="notice" id="timeoff-notice" role="status" hidden></p>
+
+            <form class="timeoff-form" id="timeoff-form" novalidate>
+              <div class="field">
+                <label for="timeoff-start">Начало (Москва)</label>
+                <input class="input" id="timeoff-start" type="datetime-local" step="900" />
+              </div>
+              <div class="field">
+                <label for="timeoff-end">Конец (Москва)</label>
+                <input class="input" id="timeoff-end" type="datetime-local" step="900" />
+              </div>
+              <div class="field">
+                <label for="timeoff-reason">Причина (необязательно)</label>
+                <input class="input" id="timeoff-reason" maxlength="200" />
+              </div>
+              <button class="btn" id="timeoff-add" type="submit">Заблокировать</button>
+            </form>
+
+            <div class="timeoff-list" id="timeoff-list"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./js/admin/app.js"></script>
+  </body>
+</html>
