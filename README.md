@@ -117,8 +117,12 @@ R2 включается в Cloudflare Dashboard (для активации ну�
   `API_BASE` вычисляется same-origin (`js/config.js`), поэтому запись с домена Worker
   работает без сборки; Telegram SDK лежит локально (`web/js/telegram-web-apps.js`).
 - Статика для GitHub Pages: `npm run build` → `dist/` → workflow `.github/workflows/pages.yml`;
-  CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`. Pages пока не опубликован —
-  `MINIAPP_URL` ведёт на Worker, админка в Pages не используется и закрыта `noindex`.
+  CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`. Публичный лендинг:
+  `https://alphastatex.github.io/lunula/` (branch `main`, Pages → GitHub Actions).
+  Mini App и админка остаются на Worker; админка в Pages закрыта `noindex`.
+- Публичный репозиторий содержит только код и README. Внутренние документы
+  (`AGENTS.md`, `DECISIONS.md`, `CHANGELOG.md`, `PROJECT.md`, `QA.md`) ведутся
+  локально и исключены через `.git/info/exclude` (git-guard блокирует их push).
 - Секреты: `BOT_TOKEN`, `ADMIN_SESSION_SECRET`, `TURNSTILE_SECRET`,
   `TELEGRAM_WEBHOOK_SECRET`, `OWNER_CHAT_ID`.
 - Vars: `MINIAPP_URL` (кнопка `/start`).
