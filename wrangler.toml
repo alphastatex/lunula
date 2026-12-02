@@ -30,7 +30,7 @@ crons = ["*/5 * * * *"]
 ALLOWED_ORIGINS = "http://localhost:8787,http://127.0.0.1:8787,https://alphastatex.github.io"
 # Чат владельца задаётся секретом: `wrangler secret put OWNER_CHAT_ID`.
 # Публичный URL Mini App для кнопки /start.
-MINIAPP_URL = "https://alphastatex.github.io/lunula/miniapp.html"
+MINIAPP_URL = "https://alphastatex.github.io/lunula/miniapp.html?v=20261202b"
 
 # Локально: скопируйте .dev.vars.example -> .dev.vars
 # (ENVIRONMENT=development, ALLOW_DEV_BOOKING=true; файл не коммитится).
