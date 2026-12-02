@@ -117,16 +117,16 @@ R2 включается в Cloudflare Dashboard (для активации ну�
   `[assets] directory = "./web"`, `binding = "ASSETS"` и **без `run_worker_first`**.
   Cloudflare отдаёт `/`, `/admin`, `/miniapp`, CSS и шрифты сам, воркер для них
   не вызывается. НЕ переносить статику в KV и НЕ включать `run_worker_first`:
-  это уводит страницы в код воркера и ломает их отдачу — именно так была потеряна
-  рабочая версия.
+  это уводит страницы в код воркера; подозреваемая причина потери рабочей версии.
 - Для Mini App `API_BASE` считается same-origin (`web/js/config.js` через
   `location.origin`), поэтому запись с домена Worker работает без сборки;
   Telegram SDK лежит локально (`web/js/telegram-web-apps.js`).
 - Лендинг для GitHub Pages: `npm run build` → `dist/` → workflow
   `.github/workflows/pages.yml`; CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`.
   Публичный лендинг: `https://alphastatex.github.io/lunula/`.
-- **Известная рабочая версия:** дерево коммита `394b8c1` (revert-коммит `0cbe261`),
-  задеплоено как воркер-версия `1b72bdfc`, тег `backup/known-good-394b8c1`.
+- **Последний baseline, при котором админка открывалась у пользователя (00:30):**
+  дерево коммита `394b8c1` (revert-коммит `0cbe261`), воркер-версия `1b72bdfc`,
+  тег `backup/known-good-394b8c1`. На текущей сети работоспособность НЕ подтверждена.
   Откат: `git checkout 394b8c1 -- .` + `wrangler deploy`.
 - Публичный репозиторий содержит только код и README. Внутренние документы
   (`AGENTS.md`, `DECISIONS.md`, `CHANGELOG.md`, `PROJECT.md`, `QA.md`) ведутся
