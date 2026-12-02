@@ -28,14 +28,10 @@ function originAllowed(origin, env) {
  * @param {Request} request
  * @param {Record<string,string|undefined>} env
  */
-export function corsHeaders(request, env) {
-  const origin = request.headers.get("Origin") || "";
-  /** @type {Record<string,string>} */
-  const headers = { Vary: "Origin" };
-  if (origin && originAllowed(origin, env)) {
-    headers["Access-Control-Allow-Origin"] = origin;
-  }
-  return headers;
+export function corsHeaders() {
+  // Как в barbershop/coffee: публичному API mini app нужна звёздочка,
+  // иначе Telegram-webview отклоняет cross-origin запрос с GitHub Pages.
+  return { "Access-Control-Allow-Origin": "*" };
 }
 
 /**
