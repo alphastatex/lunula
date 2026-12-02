@@ -6,6 +6,18 @@
     <title>LUNULA — запись</title>
     <meta name="description" content="Запись в нейл-студию LUNULA за два тапа: услуга, мастер, время." />
     <meta name="theme-color" content="#F4F1EC" />
+    <script>
+      // На домене воркера крупные JS-модули не отдаются (таймаут),
+      // поэтому mini app должен жить на GitHub Pages. Старые кнопки
+      // на домен воркера перенаправляем на рабочую Pages-версию.
+      if (location.hostname.endsWith("workers.dev")) {
+        location.replace(
+          "https://alphastatex.github.io/lunula/miniapp.html" +
+            location.search +
+            location.hash,
+        );
+      }
+    </script>
     <link rel="icon" href="./img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./css/fonts.css" />
     <link rel="stylesheet" href="./css/tokens.css" />
