@@ -1,4 +1,4 @@
-// LUNULA — референсы к записи: загрузка владельцем в приватный R2.
+// LUNULA — референсы к записи: загрузка владельцем в приватный KV.
 import {
   appointmentCode,
   getOwnedAppointment,
@@ -11,6 +11,11 @@ import {
   detectImageType,
   referenceExtension,
 } from "../lib/references.js";
+import {
+  deleteReferences,
+  putReference,
+  referenceStoreAvailable,
+} from "../lib/reference-store.js";
 import { sendPhoto } from "../lib/telegram.js";
 import { nowSeconds } from "../lib/time.js";
 
@@ -61,7 +66,7 @@ export async function addAppointmentReferences(
   request,
   ctx,
 ) {
-  if (!env.REFERENCES) {
+  if (!referenceStoreAvailable(env)) {
     throw new ApiError("UNAVAILABLE", "Загрузка референсов временно недоступна.");
   }
 
@@ -177,9 +182,7 @@ export async function addAppointmentReferences(
       const item = prepared[index];
       const id = crypto.randomUUID();
       const key = `appointments/${appointmentId}/${id}.${referenceExtension(item.type)}`;
-      await env.REFERENCES.put(key, item.bytes, {
-        httpMetadata: { contentType: item.type },
-      });
+      await putReference(env, key, item.bytes, item.type);
       storedKeys.push(key);
       created.push({
         id,
@@ -215,7 +218,7 @@ export async function addAppointmentReferences(
       if (raced) {
         if (storedKeys.length) {
           try {
-            await env.REFERENCES.delete(storedKeys);
+            await deleteReferences(env, storedKeys);
           } catch {
             // Дубль объекта не критичен; метаданные уже указывают на первый.
           }
@@ -225,9 +228,9 @@ export async function addAppointmentReferences(
     }
     if (storedKeys.length) {
       try {
-        await env.REFERENCES.delete(storedKeys);
+        await deleteReferences(env, storedKeys);
       } catch {
-        // Осиротевшие объекты допустимы: их уберёт обслуживание бакета.
+        // Осиротевшие объекты допустимы: их уберёт автоочистка.
       }
     }
     throw error;
@@ -283,11 +286,11 @@ export async function purgeExpiredReferences(env) {
       .map((row) => row.r2Key)
       .filter((key) => typeof key === "string" && key.length > 0);
 
-    if (keys.length && env.REFERENCES) {
+    if (keys.length && referenceStoreAvailable(env)) {
       try {
-        await env.REFERENCES.delete(keys);
+        await deleteReferences(env, keys);
       } catch {
-        // Осиротевшие объекты уберёт обслуживание бакета.
+        // Осиротевшие объекты уберёт автоочистка.
       }
     }
 

@@ -9,17 +9,23 @@ database_name = "lunula"
 database_id = "34ee29cb-ca40-49eb-97bb-b9710390b695"
 migrations_dir = "worker/migrations"
 
-# Приватный бакет референсов (без публичного доступа).
-# Включается после активации R2 в Dashboard:
-#   [[r2_buckets]]
-#   binding = "REFERENCES"
-#   bucket_name = "lunula-references"
-# Без binding блок фото отвечает 503, остальная запись работает.
+# Приватное хранилище референсов на Cloudflare KV (без публичного доступа).
+[[kv_namespaces]]
+binding = "REFERENCES_KV"
+id = "8cafcc72bdbb449299fcd2900dce08ee"
 
-# Локально Worker отдаёт статику из web/; в проде статика живёт на GitHub Pages.
+# Статика: в проде — GitHub Pages (РФ-сеть рвёт ответы *.workers.dev > ~3.5 КБ),
+# на домене Worker — бэкап из KV и локальная разработка через [assets].
+[[kv_namespaces]]
+binding = "STATIC_KV"
+id = "f162188128a94332b8b02c866c2b45ee"
+
+# Локально `wrangler dev` отдаёт web/ без заливки в KV; API и /js/config.js
+# остаются на Worker (run_worker_first), иначе config.js перекроется статикой.
 [assets]
 directory = "./web"
 binding = "ASSETS"
+run_worker_first = true
 
 [triggers]
 # Напоминания 24ч/2ч обрабатываются раз в 5 минут.
@@ -30,7 +36,11 @@ crons = ["*/5 * * * *"]
 ALLOWED_ORIGINS = "http://localhost:8787,http://127.0.0.1:8787,https://alphastatex.github.io"
 # Чат владельца задаётся секретом: `wrangler secret put OWNER_CHAT_ID`.
 # Публичный URL Mini App для кнопки /start.
-MINIAPP_URL = "https://lunula.alphastatex.workers.dev/miniapp.html"
+MINIAPP_URL = "https://alphastatex.github.io/lunula/miniapp.html"
+# Turnstile выключен: в Telegram webview/целевой сети не грузится
+# challenges.cloudflare.com, с секретом это блокировало все записи.
+# Включать только после проверки загрузки скрипта; secret — wrangler secret.
+TURNSTILE_SITE_KEY = ""
 
 # Локально: скопируйте .dev.vars.example -> .dev.vars
 # (ENVIRONMENT=development, ALLOW_DEV_BOOKING=true; файл не коммитится).

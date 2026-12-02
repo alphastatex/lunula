@@ -13,11 +13,19 @@
     "db:init": "wrangler d1 migrations apply lunula --local && wrangler d1 execute lunula --local --file=worker/seed.sql",
     "admin:hash": "node scripts/admin-user.mjs",
     "deploy:web": "npm run build",
-    "deploy:worker": "node scripts/check-wrangler.mjs && wrangler deploy"
+    "upload:static": "node scripts/upload-static.mjs",
+    "deploy:worker": "node scripts/check-wrangler.mjs && node scripts/upload-static.mjs && wrangler deploy",
+    "audit:landing": "lighthouse https://alphastatex.github.io/lunula/ --only-categories=performance,accessibility,best-practices,seo --form-factor=mobile --blocked-url-patterns=\"gc.kis.v2.scr.kaspersky-labs.com\" --output=json --output-path=lighthouse-report.json --chrome-flags=\"--headless=new --no-proxy-server --disable-extensions\" --quiet"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
+    "lighthouse": "^13.6.0",
     "vitest": "^2.1.0",
-    "wrangler": "^3.90.0"
+    "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "esbuild@0.21.5": true,
+    "esbuild@0.28.2": true,
+    "workerd@1.20261129.1": true
   }
 }

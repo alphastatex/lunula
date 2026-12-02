@@ -12,6 +12,8 @@ last_verified: 2026-12-01
 Демо-студия, подача «так могло бы быть у вас».
 
 - **Live:** https://alphastatex.github.io/lunula/
+- **Админка:** https://alphastatex.github.io/lunula/admin.html
+- **Mini App:** https://alphastatex.github.io/lunula/miniapp.html
 - **Код:** https://github.com/alphastatex/lunula
 - **Стек:** vanilla HTML/CSS/ES-модули + Cloudflare Worker + D1
 - **Режим:** production
@@ -23,13 +25,14 @@ last_verified: 2026-12-01
 - Движок слотов: сетка 15 мин, буфер 15 мин, сервер — источник истины.
 - Защита от двойной записи: `appointment_slots` + `db.batch` + `idempotency_key`, конфликт → `409`.
 - D1-схема и seed: 3 мастера, 6 услуг, 6 свотчей, график Пн–Сб.
-- Проверка Telegram `initData` по HMAC-SHA256 и Cloudflare Turnstile.
+- Проверка Telegram `initData` по HMAC-SHA256; Cloudflare Turnstile подключён,
+  но выключен — домен Turnstile недоступен в целевом окружении (D-19).
 - «Мои записи» + отмена (освобождает слоты).
 - Уведомление владельцу о новой записи и напоминания клиенту 24ч/2ч с кнопками
   «Подтвердить»/«Отменить» (cron каждые 5 минут).
 - Админ-CRM на домене Worker: вход по паролю, календарь записей, статусы,
   график мастеров и блокировки.
-- Референсы к записи: до 3 фото из галереи, сжатие в браузере, приватный R2;
+- Референсы к записи: до 3 фото из галереи, сжатие в браузере, приватный KV;
   мастер видит их в админке и Telegram.
 - Самохостинг Lora / Golos Text (woff2, OFL) и лёгкий motion на лендинге.
 
@@ -49,12 +52,13 @@ npm run dev         # Worker + статика на http://127.0.0.1:8787
 
 ## Админ-CRM
 
-Админка живёт **на домене Worker**, а не на GitHub Pages: так cookie сессии
-остаётся same-origin (`HttpOnly`, `SameSite=Strict`). Публичный лендинг и
-Mini App по-прежнему на Pages.
+Статика (лендинг, Mini App, админка) живёт на **GitHub Pages**: в РФ сеть рвёт
+ответы `*.workers.dev` крупнее ~3.5 КБ, поэтому воркер в проде используется
+только как API. Сессия админки — `HttpOnly` cookie с `SameSite=None; Secure`,
+API и Pages работают cross-origin (`Access-Control-Allow-Credentials`).
 
-- Локально: `http://127.0.0.1:8787/admin.html`
-- Прод: `https://<worker-домен>/admin.html`
+- Локально: `http://127.0.0.1:8787/admin` (воркер отдаёт статику из `web/`)
+- Прод: **https://alphastatex.github.io/lunula/admin.html**
 - В `.dev.vars` и в проде нужен `ADMIN_SESSION_SECRET` (минимум 32 символа).
 - Пароль админа в репозитории не хранится.
 
@@ -73,7 +77,8 @@ wrangler d1 execute lunula --local  --command="<SQL>"
 wrangler d1 execute lunula --remote --command="<SQL>"   # прод
 ```
 
-Затем откройте `/admin.html`, войдите и настройте график и блокировки.
+Затем откройте `/admin` (прод: https://lunula.alphastatex.workers.dev/admin),
+войдите и настройте график и блокировки.
 
 ## Референсы к записи
 
@@ -83,22 +88,23 @@ wrangler d1 execute lunula --remote --command="<SQL>"   # прод
 повтор.
 
 - Сервер принимает JPEG/PNG/WebP по magic bytes, до 3 МБ на файл.
-- Файлы лежат в приватном R2-бакете `lunula-references`; публичных URL нет.
+- Файлы лежат в приватном KV namespace `lunula-references`; публичных URL нет.
 - D1 хранит только метаданные (`appointment_references`).
 - Админка показывает миниатюры, владелец получает фото в Telegram (best-effort).
 - При отмене записи фото удаляются; после визита — автоочистка через 30 дней.
-- Без R2 блок фото выключен (`503`), запись продолжает работать.
+- Без KV-привязки блок фото выключен (`503`), запись продолжает работать.
+- KV free tier: ~1000 записей/сутки и 1 ГБ; выдача eventual-consistent —
+  миниатюра в админке может появиться с задержкой.
+- R2 не используется: его активация требует способа оплаты, недоступного в РФ.
 
-Прод-бакет создаётся один раз:
+Хранилище создаётся один раз:
 
 ```bash
-wrangler r2 bucket create lunula-references
+wrangler kv namespace create lunula-references
 ```
 
-R2 включается в Cloudflare Dashboard (для активации нужен способ оплаты, free tier
-остаётся бесплатным). Пока R2 не активирован, binding `REFERENCES` закомментирован
-в `wrangler.toml`: блок фото отвечает `503`, запись и админка работают. После
-создания бакета раскомментируйте binding и задеплойте Worker.
+Полученный `id` впишите в `[[kv_namespaces]]` (`binding = "REFERENCES_KV"`)
+в `wrangler.toml`. Локально `wrangler dev` использует локальную симуляцию KV.
 
 ## Тесты и сборка
 
@@ -106,6 +112,9 @@ R2 включается в Cloudflare Dashboard (для активации ну�
   пароль/PBKDF2, HMAC-сессии, rate limit, матрица статусов, график/блокировки,
   magic bytes референсов.
 - `npm run test:e2e` — Playwright (нужны браузеры: `npx playwright install`).
+- `npm run audit:landing` — mobile Lighthouse лендинга (JSON в `lighthouse-report.json`).
+  Бюджеты: performance ≥ 80, a11y/BP/SEO ≥ 90, LCP ≤ 3.0 s, CLS ≤ 0.1;
+  факт 2026-12-02 — 99 / 100 / 100 / 100, LCP 1.6 s, CLS 0.001.
 - `npm run build` — `web/` → `dist/` (Node built-ins); `API_BASE` и `TURNSTILE_SITE_KEY` из env.
 
 ## Деплой
@@ -113,27 +122,32 @@ R2 включается в Cloudflare Dashboard (для активации ну�
 - Worker: `wrangler d1 create lunula` → вписать `database_id` в `wrangler.toml` →
   `npm run deploy:worker`; миграции: `wrangler d1 migrations apply lunula --remote`.
   Pre-deploy guard не даст задеплоить placeholder `database_id`.
-- Worker отдаёт и статику из `web/` (`/`, `/miniapp.html`, `/admin`). Для Mini App
-  `API_BASE` вычисляется same-origin (`js/config.js`), поэтому запись с домена Worker
-  работает без сборки; Telegram SDK лежит локально (`web/js/telegram-web-apps.js`).
-- Статика для GitHub Pages: `npm run build` → `dist/` → workflow `.github/workflows/pages.yml`;
-  CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`. Публичный лендинг:
-  `https://alphastatex.github.io/lunula/` (branch `main`, Pages → GitHub Actions).
-  Mini App и админка остаются на Worker; админка в Pages закрыта `noindex`.
+- В РФ `*.workers.dev` стабильно отдаёт только небольшие ответы (~<3.5 КБ).
+  Поэтому **прод-статика — GitHub Pages**: `npm run build` → `dist/` → workflow
+  `.github/workflows/pages.yml`; CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`.
+  Лендинг, Mini App и админка: `https://alphastatex.github.io/lunula/`.
+- Worker в проде — API cross-origin (`ALLOWED_ORIGINS` включает Pages) и
+  динамический `/js/config.js` (`API_BASE = origin + "/api"`). Локально
+  `npm run dev` отдаёт `web/` через `[assets] run_worker_first = true`; в проде
+  статику воркер дополнительно умеет отдавать из KV (`npm run upload:static`) как
+  бэкап для не-РФ сетей. Telegram SDK лежит локально
+  (`web/js/telegram-web-apps.js`).
 - Публичный репозиторий содержит только код и README. Внутренние документы
   (`AGENTS.md`, `DECISIONS.md`, `CHANGELOG.md`, `PROJECT.md`, `QA.md`) ведутся
   локально и исключены через `.git/info/exclude` (git-guard блокирует их push).
 - Секреты: `BOT_TOKEN`, `ADMIN_SESSION_SECRET`, `TURNSTILE_SECRET`,
   `TELEGRAM_WEBHOOK_SECRET`, `OWNER_CHAT_ID`.
-- Vars: `MINIAPP_URL` (кнопка `/start`).
+- Vars: `MINIAPP_URL` (кнопка `/start`), `TURNSTILE_SITE_KEY` (публичный ключ;
+  сейчас пуст — Turnstile выключен; на localhost Worker его не отдаёт).
 - Webhook: `setWebhook` вызывается через Worker (Bot API недоступен из РФ):
   `POST /api/admin/telegram/webhook` из админки, `secret_token` = `TELEGRAM_WEBHOOK_SECRET`.
   Статус — `GET /api/admin/telegram/webhook`.
 - Cron `*/5 * * * *` уже в `wrangler.toml` — обрабатывает напоминания.
-- R2 включается в Dashboard (нужен способ оплаты даже для free tier). Пока не включён:
-  binding `REFERENCES` закомментирован, фото → `503`, запись работает.
-- **Отложено:** Turnstile-ключи (`TURNSTILE_SECRET` / `TURNSTILE_SITE_KEY`) и R2
-  (см. `DECISIONS.md`, раздел «Отложено до настройки деплоя»).
+- Референсы: `[[kv_namespaces]]` `REFERENCES_KV` (приватный KV). R2 не нужен.
+- Turnstile **выключен** (2026-12-02): в Telegram webview/целевой сети не грузится
+  `challenges.cloudflare.com`, с секретом это блокировало записи. `TURNSTILE_SECRET`
+  удалён, `TURNSTILE_SITE_KEY` пуст; инфраструктура доставки ключа сохранена.
+  Включать только после проверки загрузки скрипта в целевом клиенте.
 - CI: без `API_BASE` сборка падает; `ENVIRONMENT` в прод не выставляется — dev-bypass выключен.
 
 ## API
@@ -149,7 +163,7 @@ R2 включается в Cloudflare Dashboard (для активации ну�
 | POST | `/api/appointments/:id/cancel` | отмена своей записи (initData) |
 | POST | `/api/telegram/webhook` | кнопки подтверждения/отмены, `/start` |
 
-Админка (cookie-сессия, same-origin):
+Админка (cookie-сессия, same-origin локально / cross-origin с Pages):
 
 | Метод | Путь | Назначение |
 |---|---|---|
@@ -175,8 +189,8 @@ R2 включается в Cloudflare Dashboard (для активации ну�
 - Что входит: лендинг, Mini App записи, админ-CRM, Telegram-напоминания.
 - Как настроить: заменить услуги/мастеров в `worker/seed.sql`, бренд — в `web/css/tokens.css`.
 - Админ: задать `ADMIN_SESSION_SECRET`, создать пользователя через `npm run admin:hash`,
-  настроить график и блокировки в `/admin.html` на домене Worker.
-- Референсы: создать R2-бакет `lunula-references`; без него блок фото мягко выключен.
+  настроить график и блокировки в `/admin` на домене Worker.
+- Референсы: создать KV namespace `lunula-references` и привязать `REFERENCES_KV`.
 - Шрифты: Lora/Golos Text лежат в `web/fonts/` (OFL), подключаются локально без CDN.
 - Что заменить: тексты, фото, адрес, токены Telegram/Turnstile (через секреты).
 

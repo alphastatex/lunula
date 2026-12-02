@@ -32,6 +32,7 @@ import { createStepper, showPane } from "./steps.js";
 import {
   mountTurnstile,
   resetTurnstile,
+  turnstileEnabled,
   turnstileToken,
 } from "./turnstile.js";
 
@@ -102,6 +103,9 @@ const mineSheet = mustGet("mine-sheet");
 const mineList = mustGet("mine-list");
 const mineNotice = mustGet("mine-notice");
 const mineClose = mustGet("mine-close");
+
+const TURNSTILE_ERROR =
+  "Не удалось загрузить проверку безопасности. Проверьте связь и попробуйте ещё раз.";
 
 if (getInitData()) {
   myButton.hidden = false;
@@ -423,7 +427,9 @@ function openConfirm() {
   buildSummary();
   setNotice(confirmError, "");
   go(5);
-  mountTurnstile(turnstileEl).catch(() => {});
+  mountTurnstile(turnstileEl).catch(() =>
+    setNotice(confirmError, TURNSTILE_ERROR),
+  );
 }
 
 function buildSummary() {
@@ -445,6 +451,10 @@ async function confirmBooking() {
   if (!state.service || !state.master || !state.slot) return;
   if (state.refsPreparing > 0) {
     setNotice(confirmError, "Фото ещё обрабатываются. Подождите секунду.");
+    return;
+  }
+  if (turnstileEnabled() && !turnstileToken()) {
+    setNotice(confirmError, TURNSTILE_ERROR);
     return;
   }
 

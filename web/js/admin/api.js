@@ -1,4 +1,7 @@
-// LUNULA — API-клиент админки. Только same-origin: cookie сессии не уходит наружу.
+// LUNULA — API-клиент админки. UI живёт на Pages, API — на Worker,
+// поэтому cookie уходит cross-origin с credentials: "include".
+
+import { API_BASE } from "../config.js";
 
 export class AdminApiError extends Error {
   /**
@@ -19,7 +22,7 @@ export class AdminApiError extends Error {
  * @param {{ method?: string, query?: Record<string, string>, body?: unknown }} [options]
  */
 async function request(path, options = {}) {
-  const url = new URL(`/api/admin${path}`, globalThis.location.origin);
+  const url = new URL(`${API_BASE}/admin${path}`);
   if (options.query) {
     for (const [key, value] of Object.entries(options.query)) {
       if (value != null && value !== "") url.searchParams.set(key, value);
@@ -30,7 +33,7 @@ async function request(path, options = {}) {
   try {
     response = await fetch(url, {
       method: options.method || "GET",
-      credentials: "same-origin",
+      credentials: "include",
       headers: options.body ? { "content-type": "application/json" } : undefined,
       body: options.body ? JSON.stringify(options.body) : undefined,
     });

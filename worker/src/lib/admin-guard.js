@@ -1,6 +1,10 @@
 // LUNULA — защита админских маршрутов: cookie-сессия, Origin, заголовки.
 import { ApiError } from "./errors.js";
-import { parseCookies, serializeCookie } from "./http.js";
+import {
+  originAllowed,
+  parseCookies,
+  serializeCookie,
+} from "./http.js";
 import { hashSessionId, verifySessionToken } from "./session.js";
 import { nowSeconds } from "./time.js";
 
@@ -22,10 +26,10 @@ export function requireAdminSecret(env) {
 /**
  * @param {Request} request
  */
-export function requireSameOrigin(request) {
+export function requireSameOrigin(request, env) {
   const origin = request.headers.get("Origin");
   const expected = new URL(request.url).origin;
-  if (!origin || origin !== expected) {
+  if (!origin || (origin !== expected && !originAllowed(origin, env))) {
     throw new ApiError("FORBIDDEN", "Недопустимый источник запроса.");
   }
 }
@@ -41,7 +45,7 @@ export function sessionCookie(request, token, maxAge) {
     maxAge,
     path: "/api/admin",
     httpOnly: true,
-    sameSite: "Strict",
+    sameSite: secure ? "None" : "Strict",
     secure,
   });
 }
@@ -53,7 +57,7 @@ export function clearSessionCookie(request) {
     maxAge: 0,
     path: "/api/admin",
     httpOnly: true,
-    sameSite: "Strict",
+    sameSite: secure ? "None" : "Strict",
     secure,
   });
 }
@@ -68,7 +72,7 @@ export function sessionHintCookie(request, maxAge) {
   return serializeCookie(ADMIN_HINT_COOKIE, "1", {
     maxAge,
     path: "/",
-    sameSite: "Strict",
+    sameSite: secure ? "None" : "Strict",
     secure,
   });
 }
@@ -79,7 +83,7 @@ export function clearSessionHintCookie(request) {
   return serializeCookie(ADMIN_HINT_COOKIE, "", {
     maxAge: 0,
     path: "/",
-    sameSite: "Strict",
+    sameSite: secure ? "None" : "Strict",
     secure,
   });
 }
