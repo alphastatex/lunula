@@ -12,8 +12,8 @@ last_verified: 2026-12-01
 Демо-студия, подача «так могло бы быть у вас».
 
 - **Live:** https://alphastatex.github.io/lunula/
-- **Админка:** https://alphastatex.github.io/lunula/admin.html
-- **Mini App:** https://alphastatex.github.io/lunula/miniapp.html
+- **Админка:** https://lunula.alphastatex.workers.dev/admin
+- **Mini App:** https://lunula.alphastatex.workers.dev/miniapp.html
 - **Код:** https://github.com/alphastatex/lunula
 - **Стек:** vanilla HTML/CSS/ES-модули + Cloudflare Worker + D1
 - **Режим:** production
@@ -52,13 +52,12 @@ npm run dev         # Worker + статика на http://127.0.0.1:8787
 
 ## Админ-CRM
 
-Статика (лендинг, Mini App, админка) живёт на **GitHub Pages**: в РФ сеть рвёт
-ответы `*.workers.dev` крупнее ~3.5 КБ, поэтому воркер в проде используется
-только как API. Сессия админки — `HttpOnly` cookie с `SameSite=None; Secure`,
-API и Pages работают cross-origin (`Access-Control-Allow-Credentials`).
+Админка и Mini App живут **на домене Worker** (same-origin): cookie сессии
+`HttpOnly` отправляется на свой же домен, API и статика — один origin.
+На GitHub Pages — публичный лендинг.
 
-- Локально: `http://127.0.0.1:8787/admin` (воркер отдаёт статику из `web/`)
-- Прод: **https://alphastatex.github.io/lunula/admin.html**
+- Локально: `http://127.0.0.1:8787/admin`
+- Прод: **https://lunula.alphastatex.workers.dev/admin**
 - В `.dev.vars` и в проде нужен `ADMIN_SESSION_SECRET` (минимум 32 символа).
 - Пароль админа в репозитории не хранится.
 
@@ -122,16 +121,12 @@ wrangler kv namespace create lunula-references
 - Worker: `wrangler d1 create lunula` → вписать `database_id` в `wrangler.toml` →
   `npm run deploy:worker`; миграции: `wrangler d1 migrations apply lunula --remote`.
   Pre-deploy guard не даст задеплоить placeholder `database_id`.
-- В РФ `*.workers.dev` стабильно отдаёт только небольшие ответы (~<3.5 КБ).
-  Поэтому **прод-статика — GitHub Pages**: `npm run build` → `dist/` → workflow
+- Worker отдаёт статику из `web/` (`/`, `/miniapp.html`, `/admin`) через
+  `[assets] run_worker_first = true` и динамический `/js/config.js`
+  (`API_BASE = origin + "/api"`, `Cache-Control: no-store`). Telegram SDK лежит
+  локально (`web/js/telegram-web-apps.js`).
+- Лендинг также собирается для GitHub Pages: `npm run build` → `dist/` → workflow
   `.github/workflows/pages.yml`; CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`.
-  Лендинг, Mini App и админка: `https://alphastatex.github.io/lunula/`.
-- Worker в проде — API cross-origin (`ALLOWED_ORIGINS` включает Pages) и
-  динамический `/js/config.js` (`API_BASE = origin + "/api"`). Локально
-  `npm run dev` отдаёт `web/` через `[assets] run_worker_first = true`; в проде
-  статику воркер дополнительно умеет отдавать из KV (`npm run upload:static`) как
-  бэкап для не-РФ сетей. Telegram SDK лежит локально
-  (`web/js/telegram-web-apps.js`).
 - Публичный репозиторий содержит только код и README. Внутренние документы
   (`AGENTS.md`, `DECISIONS.md`, `CHANGELOG.md`, `PROJECT.md`, `QA.md`) ведутся
   локально и исключены через `.git/info/exclude` (git-guard блокирует их push).
@@ -163,7 +158,7 @@ wrangler kv namespace create lunula-references
 | POST | `/api/appointments/:id/cancel` | отмена своей записи (initData) |
 | POST | `/api/telegram/webhook` | кнопки подтверждения/отмены, `/start` |
 
-Админка (cookie-сессия, same-origin локально / cross-origin с Pages):
+Админка (cookie-сессия, same-origin):
 
 | Метод | Путь | Назначение |
 |---|---|---|

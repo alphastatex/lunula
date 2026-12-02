@@ -36,7 +36,7 @@ crons = ["*/5 * * * *"]
 ALLOWED_ORIGINS = "http://localhost:8787,http://127.0.0.1:8787,https://alphastatex.github.io"
 # Чат владельца задаётся секретом: `wrangler secret put OWNER_CHAT_ID`.
 # Публичный URL Mini App для кнопки /start.
-MINIAPP_URL = "https://alphastatex.github.io/lunula/miniapp.html"
+MINIAPP_URL = "https://lunula.alphastatex.workers.dev/miniapp.html"
 # Turnstile выключен: в Telegram webview/целевой сети не грузится
 # challenges.cloudflare.com, с секретом это блокировало все записи.
 # Включать только после проверки загрузки скрипта; secret — wrangler secret.

@@ -332,6 +332,12 @@ async function serveStatic(request, env, url) {
       allow: "GET, HEAD",
     } });
   }
+  // Основной путь (как в рабочем деплое): статика из web/ через Workers Assets.
+  if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
+    return env.ASSETS.fetch(request);
+  }
+
+  // Бэкап: KV, если ассеты недоступны.
   if (env.STATIC_KV) {
     for (const key of staticCandidates(url.pathname)) {
       const value = await env.STATIC_KV.get(key, { type: "stream" });
@@ -346,11 +352,6 @@ async function serveStatic(request, env, url) {
         headers,
       });
     }
-  }
-
-  // Локально и как бэкап: файлы из web/ через Workers Assets.
-  if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
-    return env.ASSETS.fetch(request);
   }
 
   return new Response("Not Found", {
