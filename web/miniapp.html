@@ -6,17 +6,6 @@
     <title>LUNULA — запись</title>
     <meta name="description" content="Запись в нейл-студию LUNULA за два тапа: услуга, мастер, время." />
     <meta name="theme-color" content="#F4F1EC" />
-    <script>
-      // Mini App работает same-origin на домене Worker. Старые ссылки с Pages
-      // (например, кнопки в уже отправленных сообщениях бота) перенаправляем туда.
-      if (location.hostname === "alphastatex.github.io") {
-        location.replace(
-          "https://lunula.alphastatex.workers.dev/miniapp.html" +
-            location.search +
-            location.hash,
-        );
-      }
-    </script>
     <link rel="icon" href="./img/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="./css/fonts.css" />
     <link rel="stylesheet" href="./css/tokens.css" />
