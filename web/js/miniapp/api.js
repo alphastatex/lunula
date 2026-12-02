@@ -28,10 +28,13 @@ async function request(path, options = {}) {
     }
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   let response;
   try {
     response = await fetch(url, {
       ...init,
+      signal: init.signal || controller.signal,
       headers: {
         "content-type": "application/json",
         ...(init.headers || {}),
@@ -39,6 +42,8 @@ async function request(path, options = {}) {
     });
   } catch {
     throw new ApiError("Нет связи со студией. Проверьте интернет.", "NETWORK");
+  } finally {
+    clearTimeout(timer);
   }
 
   return parseResponse(response);
@@ -125,10 +130,13 @@ export async function uploadReference(
   form.append("files", blob, "reference.jpg");
   const url = new URL(`${API_BASE}/appointments/${appointmentId}/references`);
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
   let response;
   try {
     response = await fetch(url, {
       method: "POST",
+      signal: controller.signal,
       headers: {
         "X-Telegram-Init-Data": getInitData(),
         "X-Idempotency-Key": idempotencyKey,
@@ -137,6 +145,8 @@ export async function uploadReference(
     });
   } catch {
     throw new ApiError("Нет связи со студией. Проверьте интернет.", "NETWORK");
+  } finally {
+    clearTimeout(timer);
   }
   return parseResponse(response);
 }

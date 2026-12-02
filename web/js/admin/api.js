@@ -29,16 +29,21 @@ async function request(path, options = {}) {
     }
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
   let response;
   try {
     response = await fetch(url, {
       method: options.method || "GET",
       credentials: "include",
+      signal: controller.signal,
       headers: options.body ? { "content-type": "application/json" } : undefined,
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
     throw new AdminApiError("Нет связи с сервером. Проверьте интернет.", "NETWORK");
+  } finally {
+    clearTimeout(timer);
   }
 
   const text = await response.text();
