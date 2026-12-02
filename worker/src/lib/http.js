@@ -16,7 +16,7 @@ export function json(data, options = {}) {
 }
 
 /** @param {string} origin @param {Record<string,string|undefined>} env */
-export function originAllowed(origin, env) {
+function originAllowed(origin, env) {
   const allow = String(env.ALLOWED_ORIGINS || "")
     .split(",")
     .map((item) => item.trim())
@@ -34,7 +34,6 @@ export function corsHeaders(request, env) {
   const headers = { Vary: "Origin" };
   if (origin && originAllowed(origin, env)) {
     headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Credentials"] = "true";
   }
   return headers;
 }

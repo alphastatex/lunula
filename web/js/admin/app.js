@@ -12,7 +12,6 @@ import {
   saveWorkingHours,
   updateAppointmentStatus,
 } from "./api.js";
-import { API_BASE } from "../config.js";
 import {
   fillMasterSelect,
   renderAppointments,
@@ -100,13 +99,6 @@ const state = {
 const HINT_COOKIE = "lunula_admin_hint";
 
 function hasSessionHint() {
-  // UI на Pages, API на Worker: hint-cookie чужого домена не видна,
-  // поэтому cross-origin всегда проверяем сессию через /api/admin/session.
-  try {
-    if (new URL(API_BASE).origin !== globalThis.location.origin) return true;
-  } catch {
-    // ignore and fall back to cookie hint
-  }
   return document.cookie
     .split(";")
     .some((part) => part.trim() === `${HINT_COOKIE}=1`);

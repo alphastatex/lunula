@@ -9,4 +9,3 @@ dist/
 .kilo/agent/
 playwright-report/
 test-results/
-lighthouse-report*.json

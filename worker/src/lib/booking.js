@@ -1,8 +1,4 @@
 // LUNULA — операции над записью, общие для API и Telegram-вебхука.
-import {
-  deleteReferences,
-  referenceStoreAvailable,
-} from "./reference-store.js";
 import { nowSeconds, slotLabel } from "./time.js";
 
 /** @param {string} id */
@@ -50,7 +46,7 @@ export async function cancelAppointmentById(env, id) {
     ).bind(id),
   ];
 
-  // Референсы не обязательны: без хранилища/таблицы отмена всё равно проходит.
+  // Референсы не обязательны: без R2/таблицы отмена всё равно проходит.
   try {
     const { results } = await env.DB.prepare(
       "SELECT r2_key AS r2Key FROM appointment_references WHERE appointment_id = ?",
@@ -60,11 +56,11 @@ export async function cancelAppointmentById(env, id) {
     const keys = (results ?? [])
       .map((row) => row.r2Key)
       .filter((key) => typeof key === "string" && key.length > 0);
-    if (keys.length && referenceStoreAvailable(env)) {
+    if (keys.length && env.REFERENCES) {
       try {
-        await deleteReferences(env, keys);
+        await env.REFERENCES.delete(keys);
       } catch {
-        // Осиротевшие объекты уберёт автоочистка.
+        // Осиротевшие объекты уберёт обслуживание бакета.
       }
     }
     statements.push(

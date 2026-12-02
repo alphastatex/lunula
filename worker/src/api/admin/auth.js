@@ -73,7 +73,7 @@ function requirePassword(value) {
  * @param {Request} request
  */
 export async function login(env, request) {
-  requireSameOrigin(request, env);
+  requireSameOrigin(request);
   const secret = requireAdminSecret(env);
 
   const body = await readJson(request);
@@ -146,7 +146,7 @@ export async function login(env, request) {
  * @param {Request} request
  */
 export async function logout(env, request) {
-  requireSameOrigin(request, env);
+  requireSameOrigin(request);
 
   const secret = env.ADMIN_SESSION_SECRET;
   if (typeof secret === "string" && secret.length >= 32) {
