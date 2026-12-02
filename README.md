@@ -49,9 +49,9 @@ npm run dev         # Worker + статика на http://127.0.0.1:8787
 
 ## Админ-CRM
 
-Админка живёт **на домене Worker**, а не на GitHub Pages: так cookie сессии
-остаётся same-origin (`HttpOnly`, `SameSite=Strict`). Публичный лендинг и
-Mini App по-прежнему на Pages.
+Админка и Mini App живут **на домене Worker** (same-origin): cookie сессии
+остаётся same-origin (`HttpOnly`, `SameSite=Strict`), статика и API — один origin.
+На GitHub Pages — только публичный лендинг.
 
 - Локально: `http://127.0.0.1:8787/admin.html`
 - Прод: `https://<worker-домен>/admin.html`
@@ -113,13 +113,21 @@ R2 включается в Cloudflare Dashboard (для активации ну�
 - Worker: `wrangler d1 create lunula` → вписать `database_id` в `wrangler.toml` →
   `npm run deploy:worker`; миграции: `wrangler d1 migrations apply lunula --remote`.
   Pre-deploy guard не даст задеплоить placeholder `database_id`.
-- Worker отдаёт и статику из `web/` (`/`, `/miniapp.html`, `/admin`). Для Mini App
-  `API_BASE` вычисляется same-origin (`js/config.js`), поэтому запись с домена Worker
-  работает без сборки; Telegram SDK лежит локально (`web/js/telegram-web-apps.js`).
-- Статика для GitHub Pages: `npm run build` → `dist/` → workflow `.github/workflows/pages.yml`;
-  CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`. Публичный лендинг:
-  `https://alphastatex.github.io/lunula/` (branch `main`, Pages → GitHub Actions).
-  Mini App и админка остаются на Worker; админка в Pages закрыта `noindex`.
+- **Рабочая проводка статики (не менять без проверки):** в `wrangler.toml` —
+  `[assets] directory = "./web"`, `binding = "ASSETS"` и **без `run_worker_first`**.
+  Cloudflare отдаёт `/`, `/admin`, `/miniapp`, CSS и шрифты сам, воркер для них
+  не вызывается. НЕ переносить статику в KV и НЕ включать `run_worker_first`:
+  это уводит страницы в код воркера и ломает их отдачу — именно так была потеряна
+  рабочая версия.
+- Для Mini App `API_BASE` считается same-origin (`web/js/config.js` через
+  `location.origin`), поэтому запись с домена Worker работает без сборки;
+  Telegram SDK лежит локально (`web/js/telegram-web-apps.js`).
+- Лендинг для GitHub Pages: `npm run build` → `dist/` → workflow
+  `.github/workflows/pages.yml`; CI-переменные `API_BASE`, `TURNSTILE_SITE_KEY`.
+  Публичный лендинг: `https://alphastatex.github.io/lunula/`.
+- **Известная рабочая версия:** дерево коммита `394b8c1` (revert-коммит `0cbe261`),
+  задеплоено как воркер-версия `1b72bdfc`, тег `backup/known-good-394b8c1`.
+  Откат: `git checkout 394b8c1 -- .` + `wrangler deploy`.
 - Публичный репозиторий содержит только код и README. Внутренние документы
   (`AGENTS.md`, `DECISIONS.md`, `CHANGELOG.md`, `PROJECT.md`, `QA.md`) ведутся
   локально и исключены через `.git/info/exclude` (git-guard блокирует их push).
