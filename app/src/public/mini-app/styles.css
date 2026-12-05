@@ -251,9 +251,77 @@ button:focus-visible {
   overflow: hidden;
 }
 
+/* Landing theme layer: paper cards, plum accents, hard shadows. */
+body {
+  background: var(--bg);
+}
+
+.brand {
+  border-bottom-color: var(--border-strong);
+}
+
+.brand__eyebrow {
+  color: var(--accent);
+  letter-spacing: 0.14em;
+}
+
+.brand__title {
+  color: var(--accent-strong);
+}
+
+.field {
+  padding: var(--s-s);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-1);
+}
+
+.field legend {
+  margin-left: calc(var(--s-3xs) * -1);
+  padding: 0 var(--s-3xs);
+  background: var(--surface);
+  color: var(--accent-strong);
+}
+
+select,
+input,
+textarea {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.slot {
+  background: var(--surface);
+}
+
+.slot[aria-pressed="true"] {
+  box-shadow: var(--shadow-hard);
+}
+
+.btn--primary {
+  box-shadow: var(--shadow-hard);
+  transition:
+    transform var(--t-fast) var(--e-standard),
+    box-shadow var(--t-fast) var(--e-standard),
+    background var(--t-fast) var(--e-standard);
+}
+
+.btn--primary:hover {
+  transform: translate(2px, 2px);
+  box-shadow: var(--shadow-hard-press);
+}
+
+.refs {
+  box-shadow: var(--shadow-1);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .slot,
   .btn {
     transition: none;
+  }
+
+  .btn--primary:hover {
+    transform: none;
   }
 }

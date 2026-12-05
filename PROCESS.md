@@ -342,3 +342,25 @@ Pages, домен контейнера `containers.yandexcloud.net`.
 5. **Доказательство.** `landing/index.html`, `landing/css/landing.css`,
    `landing/js/mesh.js`, `landing/js/vendor/paper-shaders/*`,
    `HANDOFF.md`, `DECISIONS.md` (D-37), `CHANGELOG.md`.
+
+## 2026-12-05 — Mini App в визуальном языке лендинга
+
+1. **Причина.** Кнопка бота открывает `/mini-app/`, который был на общих
+   `tokens.css` (oxblood/bone/Golos) и выглядел как старый бордовый дизайн.
+2. **Токены.** Добавлен `app/src/public/assets/mini-app-tokens.css` после
+   `tokens.css` (паттерн D-35): cream/rose/plum, Playfair Display/Montserrat/
+   Caveat, острые радиусы, тени. `tokens.css`, `admin-tokens.css` и
+   `mini-app/app.js` не менялись.
+3. **Компоненты.** В `mini-app/styles.css` добавлен landing-слой: fieldset
+   как бумажные карточки, plum-кнопка с жёсткой тенью, plum-акценты, слоты.
+   Разметка, id/name, шаги и логика формы не менялись.
+4. **Мета.** `theme-color` → `#f5ede4`.
+5. **Проверки.** app **50/50**; 390/500 — overflow 0, ошибок нет; axe — те же
+   label-замечания, что были до темы (`#service`, `#date`, `#master`), не
+   связаны с цветами/типографикой.
+6. **Деплой.** Mini App в контейнере: нужен новый образ + ревизия
+   (`deploy.ps1` → `deploy-revision.ps1`); пуш в `main` обновляет только
+   landing/Pages.
+7. **Доказательство.** `app/src/public/assets/mini-app-tokens.css`,
+   `app/src/public/mini-app/index.html`, `app/src/public/mini-app/styles.css`,
+   `HANDOFF.md`, `DECISIONS.md` (D-38), `CHANGELOG.md`.

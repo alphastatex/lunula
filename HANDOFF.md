@@ -290,6 +290,24 @@ last_verified: 2026-12-05
 - Файлы: `landing/index.html`, `landing/css/landing.css`, `landing/js/mesh.js`,
   `landing/js/vendor/paper-shaders/*`, docs.
 
+## Mini App в стиле лендинга (2026-12-05)
+
+- Бот открывает `/mini-app/`; старый вид был на общих `tokens.css`
+  (oxblood/bone/Golos). Добавлен отдельный слой
+  `app/src/public/assets/mini-app-tokens.css` после `tokens.css` (по образцу
+  D-35): cream/rose/plum, Playfair Display + Montserrat + Caveat, острые
+  радиусы, тени. `tokens.css`, admin-токены и `app.js` не менялись.
+- `mini-app/styles.css`: лёгкий landing-слой — бумажные fieldset-карточки,
+  plum-кнопка с жёсткой тенью, plum-акценты, слоты. Разметка формы, id/name и
+  логика не менялись.
+- `<meta name="theme-color">` → `#f5ede4`.
+- Проверки: app **50/50**; mini-app 390/500 — overflow 0, ошибок нет; axe
+  фиксирует прежние label-замечания (`#service`, `#date`, `#master` —
+  fieldset/legend без `label`, не связано с темой). Скриншоты 390/500.
+- **Деплой:** Mini App живёт в контейнере, поэтому нужен новый образ +
+  ревизия (`scripts/deploy.ps1` → `scripts/deploy-revision.ps1`); пуш в
+  `main` сам по себе не обновляет бота (в отличие от landing/Pages).
+
 ## Полиш (2026-12-05)
 
 - `landing/js/refs.js`: после успешной отправки фото file picker (label)
@@ -316,7 +334,9 @@ last_verified: 2026-12-05
    не менялись.
 2. Записей для очистки не осталось; admin-фикс `#filter-source` live в ревизии
    `bbagi2n31n67v5v4bqk3` (`lunula:h6`); лендинг и refs-полиш live на Pages.
-3. Коммит/пуш текущих доков — только по явной просьбе.
+3. Mini App: тема лендинга готова в коде; для бота нужен новый образ и
+   ревизия контейнера (пуш `main` её не обновляет).
+4. Коммит/пуш текущих доков — только по явной просьбе.
 
 ## Скрипты и операции (шпаргалка)
 
