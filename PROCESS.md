@@ -314,3 +314,31 @@ Pages, домен контейнера `containers.yandexcloud.net`.
 5. **Доказательство.** `landing/img/photos/*`, `landing/img/stickers/*`,
    `landing/index.html`, `landing/css/landing.css`, `docs/PHOTO-CREDITS.md`,
    `HANDOFF.md`.
+
+## 2026-12-05 — mesh-gradient Paper Shaders в booking (шаг 3)
+
+1. **Vendor.** Из `_ai/skills/paper-shaders/vendor/paper-shaders/` скопирован
+   только нужный subset в `landing/js/vendor/paper-shaders/`: `shader-mount.js`,
+   `vertex-shader.js`, `shader-sizing.js`, `shader-utils.js`,
+   `get-shader-color-from-string.js`, `shaders/mesh-gradient.js`, `LICENSE`,
+   `NOTICE`. Source maps и `.d.ts` не копировались; `dist/index.js` не
+   импортируется. `get-shader-noise-texture.js` не понадобился.
+2. **Модуль.** `landing/js/mesh.js`: dynamic `import()` после guards
+   (`WebGL2RenderingContext`, `min-width:900px`, `saveData`), `try/catch` с
+   `target.hidden = true`. Шейдер `mesh-gradient` анимированный (u_time):
+   `speed=0.25`, при `prefers-reduced-motion: reduce` — `speed=0` (статичный
+   кадр). Первый вариант `waves` не совпал с референсом (полосы вместо fluid),
+   поэтому заменён на `mesh-gradient`.
+3. **Разметка/CSS.** Внутри `section.booking` добавлен пустой слой
+   `.booking__mesh[data-shader=mesh][aria-hidden=true]`; контент остался в
+   `.wrap`. CSS: absolute/inset/z-index 0, `pointer-events:none`,
+   `opacity:0.65`, `mask-image` с плавными краями; у `.booking` —
+   `isolation:isolate`. `.booking .wrap` уже имел `position:relative; z-index:1`.
+   Форма, её id/name/классы/шаги и `landing/js/booking.js` не менялись.
+4. **Проверки.** `node --check landing/js/mesh.js`; `build:landing` →
+   **42 файла**; app **50/50**; proxy **5/5**; overflow 300/360/390/500/768/
+   1024/1440/1480 → 0; axe 0 (1440/500); desktop — canvas и `speed=0.25`,
+   mobile — нет canvas; no-WebGL — контейнер скрыт, градиент виден, ошибок нет.
+5. **Доказательство.** `landing/index.html`, `landing/css/landing.css`,
+   `landing/js/mesh.js`, `landing/js/vendor/paper-shaders/*`,
+   `HANDOFF.md`, `DECISIONS.md` (D-37), `CHANGELOG.md`.

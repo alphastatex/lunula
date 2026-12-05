@@ -1481,8 +1481,19 @@ button {
 .booking {
   position: relative;
   overflow: hidden;
+  isolation: isolate;
   background: linear-gradient(135deg, var(--rose) 0%, #bd8fa0 40%, var(--plum) 100%);
   color: var(--cream);
+}
+
+.booking__mesh {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.65;
+  -webkit-mask-image: radial-gradient(120% 92% at 50% 50%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(120% 92% at 50% 50%, #000 52%, transparent 100%);
 }
 
 .booking::before {

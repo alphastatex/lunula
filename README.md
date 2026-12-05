@@ -45,11 +45,14 @@ npm start                    # http://127.0.0.1:8080
 ### Лендинг (anti-grid brutalism × beauty)
 
 ```powershell
-npm run build:landing      # dist/ — 33 файла (шрифты + 10 фото + 4 стикера)
+npm run build:landing      # dist/ — 42 файла (шрифты + 10 фото + 4 стикера + shader vendor)
 npm run preview:landing    # http://127.0.0.1:4173/
 ```
 
-Форма записи рабочая и не менялась; визуальный слой — D-32, шаг 1.
+Форма записи рабочая и не менялась; визуальный слой — D-32, шаг 1. Анимированный
+`mesh-gradient` в booking — D-37. Paper Shaders 0.0.84, Apache-2.0,
+https://github.com/paper-design/shaders (LICENSE/NOTICE в
+`landing/js/vendor/paper-shaders/`).
 
 ## Что внутри
 
@@ -67,7 +70,8 @@ npm run preview:landing    # http://127.0.0.1:4173/
 - Бренд: LUNULA-токены, self-host Lora / Golos Text (woff2, OFL).
 - **Лендинг** — anti-grid brutalism × beauty (D-32): визуальный слой, self-host
   Playfair Display/Montserrat/Caveat, 10 AI-generated демо-фото и 4 стикера,
-  рабочая форма записи; `npm run build:landing` → `dist/` (33 файла).
+  анимированный Paper Shaders `mesh-gradient` в booking (D-37), рабочая форма записи;
+  `npm run build:landing` → `dist/` (42 файла).
 - **Референсы к записи** — реализованы (D-36): до 3 фото, YDB
   `appointment_refs`, загрузка из Mini App и лендинга; legacy-версия только в
   теге `legacy-cloudflare`.

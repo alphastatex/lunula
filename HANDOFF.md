@@ -261,6 +261,35 @@ last_verified: 2026-12-05
   шрифты `loaded`; axe 0 нарушений (1440/500; `incomplete`:
   `color-contrast`, `aria-prohibited-attr`); скриншоты 1440×9619 и 500×13545.
 
+## Mesh-gradient Paper Shaders (2026-12-05, шаг 3)
+
+- В `landing/` добавлен fluid-шейдер `mesh-gradient` поверх сливового градиента
+  booking-секции, под контентом (референс владельца — мягкие цветовые пятна,
+  а не полосы `waves`). Слой:
+  `<div class="booking__mesh" data-shader="mesh" aria-hidden="true">`;
+  контент остаётся в `.booking .wrap` (`position:relative; z-index:1`).
+- `landing/js/mesh.js` — ES-модуль с guards: `[data-shader=mesh]`,
+  `"WebGL2RenderingContext" in window`, `matchMedia("(min-width: 900px)")`,
+  `!navigator.connection?.saveData`. Анимация со `speed=0.25`; при
+  `prefers-reduced-motion: reduce` — `speed=0` (статичный кадр). При ошибке/без
+  WebGL `target.hidden = true`, CSS-градиент остаётся.
+- Uniforms: палитра `#6B4E71` / `#D4A5A5` / `#F5EDE466`, `distortion=0.6`,
+  `swirl=0.35`, `grainMixer=0.12`; CSS `opacity:0.65`, `mask-image` с плавными
+  краями, `pointer-events:none`.
+- Vendored subset — `landing/js/vendor/paper-shaders/`: `shader-mount.js`,
+  `vertex-shader.js`, `shader-sizing.js`, `shader-utils.js`,
+  `get-shader-color-from-string.js`, `shaders/mesh-gradient.js`, `LICENSE`,
+  `NOTICE`. `dist/index.js` не импортируется; только прямые динамические
+  импорты. `get-shader-noise-texture.js` не нужен (шум процедурный).
+- Лицензия: Paper Shaders 0.0.84, Apache-2.0,
+  https://github.com/paper-design/shaders (LICENSE/NOTICE рядом с кодом).
+- Проверки: `node --check` mesh.js; `build:landing` → **42 файла**;
+  app **50/50**; proxy **5/5**; overflow 300–1480 → 0; axe 0 (1440/500);
+  desktop — canvas есть, mobile <900px — canvas нет; no-WebGL — контейнер
+  скрыт, градиент виден, ошибок нет; `booking.js` и разметка формы не менялись.
+- Файлы: `landing/index.html`, `landing/css/landing.css`, `landing/js/mesh.js`,
+  `landing/js/vendor/paper-shaders/*`, docs.
+
 ## Полиш (2026-12-05)
 
 - `landing/js/refs.js`: после успешной отправки фото file picker (label)
@@ -282,9 +311,9 @@ last_verified: 2026-12-05
 
 ## Следующий шаг
 
-1. Шаг 3: шейдер волны Paper Shaders — вендорить минимальный subset локально,
-   перекрасить в cream/rose/plum, разместить в booking-секции (рекомендация);
-   ждёт подтверждения места.
+1. Шаг 3 выполнен: анимированный `mesh-gradient` в booking-секции, vendor
+   subset локально (`landing/js/vendor/paper-shaders/`); `booking.js` и форма
+   не менялись.
 2. Записей для очистки не осталось; admin-фикс `#filter-source` live в ревизии
    `bbagi2n31n67v5v4bqk3` (`lunula:h6`); лендинг и refs-полиш live на Pages.
 3. Коммит/пуш текущих доков — только по явной просьбе.
@@ -370,7 +399,7 @@ env-секреты. В скриптах JSON парсится в перемен�
 - Релей **один на проекты**: `/tg/<project>/<method>` + HMAC, токены в
   `/etc/telegram-relay/projects.json`. Для LUNULA — свой slug и свой
   `signingSecret`.
-- Лендинг: `landing/` v1.7, `dist/` — 33 файла, live Pages
+- Лендинг: `landing/` v1.7, `dist/` — 42 файла, live Pages
   https://alphastatex.github.io/lunula/ (auto-deploy через workflow). Форма
   записи рабочая и не менялась; web-запись ждёт ревизию. Старый `web/` — в теге
   `legacy-cloudflare`.
