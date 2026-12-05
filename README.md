@@ -11,8 +11,12 @@ last_verified: 2026-12-05
 Нейл-студия в Москве: Telegram Mini App записи + админ-CRM + напоминания.
 Демо-студия, подача «так могло бы быть у вас».
 
-- **Live:** `https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/`
-  (`/admin/`, `/mini-app/`, `/health`).
+- **Лендинг:** https://alphastatex.github.io/lunula/
+- **Админ-CRM:** https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/admin/
+- **Mini App:** открывается кнопкой «Записаться» в боте
+  https://t.me/lunula_studio_bot; прямой URL —
+  https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/mini-app/
+- **Health:** https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/health
 - **Стек:** Node.js 22 + Fastify в YC Serverless Container, YDB (адаптер
   `memory` для локали), Telegram Bot API через relay вне РФ (HMAC), Mini App без
   бандлера. Каркас — `test-admin-template`.
@@ -22,15 +26,30 @@ last_verified: 2026-12-05
 > Cloudflare (`worker/`, `web/`, `wrangler.toml`, D1) удалён из `main`. Точка
 > возврата — тег `legacy-cloudflare` (`f84b08d`). Живые CF-ресурсы не удалялись.
 
+## Скриншоты
+
+**Лендинг — desktop (1440)**  
+![Лендинг LUNULA на desktop](docs/screenshots/lunula-landing-desktop.webp)
+
+**Лендинг — mobile (390)**  
+<img src="docs/screenshots/lunula-landing-mobile.webp" width="390" alt="Лендинг LUNULA на телефоне" />
+
+**Mini App — mobile (390)**  
+<img src="docs/screenshots/lunula-mini-app.webp" width="390" alt="Mini App записи LUNULA" />
+
+**Админ-CRM — desktop (1440)**  
+![Админ-CRM LUNULA](docs/screenshots/lunula-admin.webp)
+
 ## Быстрый старт (локально)
 
 ```powershell
 cd app
 npm ci
-npm test                     # 47/47
+npm test                     # 50/50
 $env:ADMIN_LOGIN = "admin"
-$env:ADMIN_PASSWORD_HASH = node --input-type=module -e "import('./src/auth.js').then(m=>process.stdout.write(m.hashPassword('local-only-password')))"
+$env:ADMIN_PASSWORD_HASH = (node --input-type=module -e "import('./src/auth.js').then(m=>process.stdout.write(m.hashPassword('local-only-password')))")
 $env:SESSION_SECRET = "local-only-session-secret"
+$env:WEB_BOOKING = "true"
 npm start                    # http://127.0.0.1:8080
 ```
 
@@ -122,8 +141,8 @@ https://github.com/paper-design/shaders (LICENSE/NOTICE в
 
 ## Тесты
 
-- `npm test` (корень) — app 47/47 + proxy 5/5.
-- `cd app; npm test` — `node:test` (47/47: шаблон + LUNULA).
+- `npm test` (корень) — app 50/50 + proxy 5/5.
+- `cd app; npm test` — `node:test` (50/50: шаблон + LUNULA).
 - `cd functions/tg-webhook-proxy; npm test` — 5/5.
 - CI: `.github/workflows/ci.yml` (Node 22, оба набора тестов).
 
@@ -135,8 +154,9 @@ https://github.com/paper-design/shaders (LICENSE/NOTICE в
 - Ревизия с env: `. .\scripts\deploy-revision.ps1` (dot-source; читает секреты
   из релея, генерирует `SESSION_SECRET`/`TELEGRAM_WEBHOOK_SECRET`, проверяет
   `/health`). Для обновления только образа — новая ревизия с тем же env.
-- Webhook: прямой URL контейнера может дать `Connection timed out`; тогда
-  `setWebhook` на `functions.yandexcloud.net/<function>` (proxy), секрет тот же.
+- Webhook: сейчас указывает прямо на контейнер; при `Connection timed out`
+  переключается на `functions.yandexcloud.net/<function>` (proxy), секрет
+  `TELEGRAM_WEBHOOK_SECRET` должен совпадать у контейнера и функции.
 - Cold start: первый запрос может вернуть `503 repository starting`; после
   прогрева `/health` → `ydbReady:true`, повтор проходит.
 
