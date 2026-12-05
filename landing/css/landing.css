@@ -657,28 +657,57 @@ button {
   stroke-width: 3.4;
 }
 
-.hero__marquee {
+.hero__ribbon {
+  position: relative;
+  z-index: 1;
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
   align-items: center;
-  margin-top: clamp(3rem, 6vw, 5rem);
-  padding-block: 0.6rem;
-  border-block: 1px solid var(--line-soft);
-  background: rgba(245, 237, 228, 0.55);
-  overflow: hidden;
-  white-space: nowrap;
-  font-family: var(--font-display);
-  font-size: clamp(1.1rem, 2.6vw, 2.1rem);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(107, 78, 113, 0.42);
-  transform: rotate(-0.6deg);
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  max-width: var(--container);
+  margin: clamp(2rem, 4vw, 3.4rem) auto 0;
+  padding: 0.75rem var(--gutter);
+  border-block: 1px dashed var(--line-soft);
+  pointer-events: none;
 }
 
-.hero__marquee span:nth-child(even) {
-  color: var(--rose);
-  font-size: 0.7em;
+.hero__note {
+  display: inline-block;
+  padding: 0.4rem 0.95rem;
+  border: 1px solid var(--plum);
+  border-radius: 2px;
+  background: var(--cream-strong);
+  color: var(--plum-deep);
+  font-family: var(--font-hand);
+  font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+  line-height: 1;
+  box-shadow: 4px 4px 0 rgba(107, 78, 113, 0.15);
+}
+
+.hero__note--1 {
+  background: var(--rose);
+  transform: rotate(-3.2deg);
+}
+
+.hero__note--2 {
+  margin-left: -0.35rem;
+  transform: translateY(-0.35rem) rotate(2.4deg);
+}
+
+.hero__note--3 {
+  margin-left: -0.35rem;
+  transform: translateY(0.15rem) rotate(-1.6deg);
+}
+
+.hero__ribbon-doodle {
+  flex: none;
+  width: clamp(1.4rem, 2.4vw, 1.9rem);
+  height: auto;
+  margin-left: 0.65rem;
+  color: var(--plum);
+  transform: rotate(8deg);
 }
 
 /* ---------- Pains ---------- */
@@ -750,8 +779,13 @@ button {
   height: 2.2rem;
   border: 1px solid var(--plum);
   background: var(--rose);
-  font-size: 1rem;
+  color: var(--plum-deep);
   transform: rotate(7deg);
+}
+
+.pain__sticker svg {
+  width: 1.3rem;
+  height: 1.3rem;
 }
 
 .pain__quote {
@@ -2050,10 +2084,6 @@ button {
     transform: none;
   }
 
-  .hero__marquee {
-    margin-top: 3rem;
-  }
-
   .pains__wall {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2227,9 +2257,21 @@ button {
     gap: 0.4rem;
   }
 
-  .hero__marquee {
-    font-size: 1.1rem;
-    gap: 1rem;
+  .hero__ribbon {
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-top: 2.2rem;
+    padding-block: 1rem;
+  }
+
+  .hero__note--2,
+  .hero__note--3 {
+    margin-left: 0;
+  }
+
+  .hero__ribbon-doodle {
+    margin: 0.15rem 0 0;
+    transform: rotate(6deg);
   }
 
   .sticker--free {
