@@ -395,6 +395,7 @@ for (const tab of document.querySelectorAll(".tab")) {
 $("refresh").addEventListener("click", loadAppointments);
 $("filter-master").addEventListener("change", loadAppointments);
 $("filter-status").addEventListener("change", loadAppointments);
+$("filter-source").addEventListener("change", loadAppointments);
 $("schedule-master").addEventListener("change", loadSchedule);
 $("schedule-save").addEventListener("click", saveSchedule);
 $("timeoff-master").addEventListener("change", loadTimeOff);

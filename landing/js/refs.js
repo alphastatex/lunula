@@ -6,6 +6,7 @@
 
   const box = panel.querySelector("[data-refs]");
   const input = panel.querySelector("[data-refs-input]");
+  const picker = input ? input.closest("label") : null;
   const previews = panel.querySelector("[data-refs-previews]");
   const send = panel.querySelector("[data-refs-send]");
   const status = panel.querySelector("[data-refs-status]");
@@ -125,6 +126,7 @@
     state.refs = [];
     input.value = "";
     input.disabled = false;
+    if (picker) picker.hidden = false;
     send.hidden = false;
     send.disabled = true;
     setStatus("", "");
@@ -144,6 +146,7 @@
     state.refs = [];
     input.value = "";
     input.disabled = false;
+    if (picker) picker.hidden = false;
     send.hidden = false;
     send.disabled = true;
     setStatus("", "");
@@ -202,6 +205,7 @@
       }
       setStatus("Фото отправлены. Спасибо!", "ok");
       input.disabled = true;
+      if (picker) picker.hidden = true;
       send.hidden = true;
     } catch (error) {
       const known = {

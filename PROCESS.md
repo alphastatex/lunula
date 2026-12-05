@@ -227,3 +227,45 @@ Pages, домен контейнера `containers.yandexcloud.net`.
      старым; проверка — сравнение хешей CSS.
 6. **Доказательство.** D-32, CHANGELOG v1.7, `landing/`,
    `landing/assets/`, `scripts/build-landing.mjs`.
+
+## 2026-12-05 — фото-сет: AI-генерация и оптимизация
+
+1. **Запрос владельца.** Заменить 8 фото на единый набор; генерация — Nano
+   Banana, 1K/2K; рамки и подписи не трогать.
+2. **Подготовка.** Собраны 8 самодостаточных промптов (hero, 3 мастера,
+   4 работы) с общей палитрой cream/rose/plum, 4:5, warm editorial beauty,
+   без текста/watermark; рекомендованы 2K для hero/мастеров и 1K для работ.
+3. **Интеграция.** Владелец заменил `.webp`-файлы. Исходники 1856×2304
+   (один 2048×2048) были 5.9–6.7 МБ; обработаны локально Python/Pillow:
+   кроп 4:5, hero 1000×1250, остальные 900×1125, WebP q82, metadata stripped.
+   Итог — 44–77 КБ на файл; исходники сохранены вне репозитория.
+4. **Кредиты.** `docs/PHOTO-CREDITS.md` переписан: AI-generated demo content,
+   Nano Banana (Gemini), синтетические модели, сторонних стоковых лицензий нет
+   (D-25).
+5. **Проверки.** `build:landing` → 27 файлов; app 50/50; proxy 5/5; все 10
+   `<img>` загружаются (lazy догружены скроллом); overflow 300/360/390/500/
+   768/1024/1440/1480 → 0 (`scrollWidth == clientWidth`; вне потока только
+   skip-link/honeypot); шрифты loaded; axe 0 нарушений на 1440/500
+   (`incomplete`: `color-contrast`, `aria-prohibited-attr`); скриншоты
+   1440×9619 и 500×13545.
+6. **Где споткнулись.** Без `sharp`/`magick`/`cwebp` для WebP использован
+   локальный Python/Pillow — без добавления зависимостей в проект. Full-page
+   скриншот сначала не догружал lazy-фото; добавлен проход скролла перед
+   захватом.
+7. **Доказательство.** `landing/img/photos/*.webp`, `docs/PHOTO-CREDITS.md`,
+   `dist/`, `HANDOFF.md`.
+
+## 2026-12-05 — полиш: refs picker и фильтр источника
+
+1. **Refs picker.** `landing/js/refs.js`: после успешной отправки скрывается
+   label file picker (не только input), кнопка отправки скрыта; при reset
+   picker снова виден, превью очищаются. Мини-правка без изменения формы.
+2. **Фильтр источника.** В `app/src/public/admin.js` добавлен
+   `change`-обработчик `#filter-source`; фильтр «Источник» применяется сразу.
+3. **Проверки.** `node --check` refs.js, admin.js, mini-app/app.js — ок;
+   app 50/50; proxy 5/5; `build:landing` — 27 файлов. Headless Chrome:
+   `lunula:booked` → выбор файла → успешная отправка (fetch замокан) →
+   `pickerHidden:true`, `sendHidden:true`, статус «Фото отправлены»;
+   reset → `pickerHidden:false`, `boxHidden:true`.
+4. **Доказательство.** `landing/js/refs.js`, `app/src/public/admin.js`,
+   `dist/`, `HANDOFF.md`.

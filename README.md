@@ -66,10 +66,11 @@ npm run preview:landing    # http://127.0.0.1:4173/
   записей, матрица статусов, график 7 дней, блокировки.
 - Бренд: LUNULA-токены, self-host Lora / Golos Text (woff2, OFL).
 - **Лендинг** — anti-grid brutalism × beauty (D-32): визуальный слой, self-host
-  Playfair Display/Montserrat/Caveat, 8 CC0-фото, рабочая форма записи;
-  `npm run build:landing` → `dist/` (25 файлов).
-- **Референсы к записи** — вне MVP миграции (D-23); отдельный этап после G
-  (предпочтительно YDB blob). Legacy-реализация только в теге.
+  Playfair Display/Montserrat/Caveat, 8 AI-generated демо-фото, рабочая форма
+  записи; `npm run build:landing` → `dist/` (27 файлов).
+- **Референсы к записи** — реализованы (D-36): до 3 фото, YDB
+  `appointment_refs`, загрузка из Mini App и лендинга; legacy-версия только в
+  теге `legacy-cloudflare`.
 
 ## Структура
 

@@ -8,23 +8,30 @@ last_verified: 2026-12-05
 
 # LUNULA — фото-кредиты
 
-> **Вернулись в лендинг v1.7 (D-32, 2026-12-05):** 8 файлов восстановлены из
-> git `HEAD` в `landing/img/photos/`; используются в hero, bento, галерее,
-> «О студии» и карточках мастеров.
+> **Фото-сет заменён (2026-12-05):** 8 файлов в `landing/img/photos/`
+> сгенерированы владельцем в **Nano Banana (Gemini image generation)** по
+> промптам, подготовленным для проекта. Локальный хостинг, без CDN.
 
-Демо-фото для портфолио. Все исходники — **CC0 / Unsplash** через Wikimedia
-Commons, локальный хостинг (без CDN). Люди на фото — демо-модели, имена
-мастеров вымышлены; реальные ПД клиентов не используются (D-25).
+Демо-фото для портфолио. Люди на фото — синтетические демо-модели, имена
+мастеров вымышлены; реальные ПД клиентов не используются (D-25). Сторонние
+стоковые лицензии к текущему набору не применяются: это AI-generated
+демо-контент, созданный для проекта.
 
-| Файл | Исходник | Автор | Лицензия |
-|---|---|---|---|
-| `landing/img/photos/hero-hands.webp` | [Crossed hands (Unsplash)](https://commons.wikimedia.org/wiki/File:Crossed_hands_(Unsplash).jpg) | Giulia Bertelli | CC0 |
-| `landing/img/photos/master-anya.webp` | [Brunette woman portrait (Unsplash)](https://commons.wikimedia.org/wiki/File:Brunette_woman_portrait_(Unsplash).jpg) | Christopher Campbell | CC0 |
-| `landing/img/photos/master-margo.webp` | [Close-up of woman's face (Unsplash)](https://commons.wikimedia.org/wiki/File:Close-up_of_woman%27s_face_(Unsplash).jpg) | Pete Bellis | CC0 |
-| `landing/img/photos/master-kira.webp` | [Young woman's face (Unsplash)](https://commons.wikimedia.org/wiki/File:Young_woman%27s_face_(Unsplash).jpg) | Eddie Kopp | CC0 |
-| `landing/img/photos/work-julia.webp` | [Julia Komarova 2016-03-28 (Unsplash)](https://commons.wikimedia.org/wiki/File:Julia_Komarova_2016-03-28_(Unsplash).jpg) | Julia Komarova | CC0 |
-| `landing/img/photos/work-allef.webp` | [Allef Vinicius 2016-11-01 (Unsplash)](https://commons.wikimedia.org/wiki/File:Allef_Vinicius_2016-11-01_(Unsplash).jpg) | Allef Vinicius | CC0 |
-| `landing/img/photos/work-rings.webp` | [32 (Unsplash)](https://commons.wikimedia.org/wiki/File:32_(Unsplash).jpg) | Alvin Mahmudov | CC0 |
-| `landing/img/photos/work-paint.webp` | [Getting her nails painted (Unsplash)](https://commons.wikimedia.org/wiki/File:Getting_her_nails_painted_(Unsplash).jpg) | Kris Atomic | CC0 |
+| Файл | Сюжет | Обработка |
+|---|---|---|
+| `landing/img/photos/hero-hands.webp` | Две руки с молочно-розовым глянцевым маникюром на кремовом льне | 1000×1250, WebP q82 |
+| `landing/img/photos/master-anya.webp` | Портрет Ани: тёмный пучок, кремовая рубашка, сливовый фартук, кисть | 900×1125, WebP q82 |
+| `landing/img/photos/master-margo.webp` | Портрет Марго: медные волосы, сливовый маникюр, розовый шёлк | 900×1125, WebP q82 |
+| `landing/img/photos/master-kira.webp` | Портрет Киры: чёрные волосы с чёлкой, сливовый топ, дизайн ногтей | 900×1125, WebP q82 |
+| `landing/img/photos/work-julia.webp` | Нежный молочно-розовый глянец, лепесток розы в фоне | 900×1125, WebP q82 |
+| `landing/img/photos/work-rings.webp` | Сливовый маникюр с двумя скульптурными золотыми кольцами | 900×1125, WebP q82 |
+| `landing/img/photos/work-allef.webp` | Сливовый глянец, рука с кремовой керамической чашкой | 900×1125, WebP q82 |
+| `landing/img/photos/work-paint.webp` | Процесс: кисть наносит розовое покрытие на ноготь | 900×1125, WebP q82 |
 
-Обработка: кроп, лёгкая десатурация, WebP; CSS-дуотон и hover-раскрытие цвета.
+Обработка итоговых файлов: центральный кроп 4:5, ресайз под слоты лендинга,
+WebP q82 (`method=6`, `optimize`), метаданные удалены. Итоговый вес — 44–77 КБ
+на файл; исходные 2K-генерации в репозиторий не коммитятся.
+
+Промпты (8 шт.) задают единый стиль: warm editorial beauty, cream `#F5EDE4`,
+dusty rose `#D4A5A5`, deep plum `#6B4E71`, мягкий оконный свет, аналоговое
+зерно, натуральная кожа, 4:5, без текста/логотипов/watermark.
