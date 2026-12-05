@@ -351,6 +351,28 @@ button {
   line-height: 1;
 }
 
+/* ---------- Hover marks ---------- */
+
+.pain__quote,
+.bento__item h3,
+.step-card h3,
+.master__body h3 {
+  background-image: var(--hand-underline);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 0.22em;
+  transition: background-size var(--t-slow) var(--e-standard);
+}
+
+.pain:hover .pain__quote,
+.bento__item:hover h3,
+.bento__item:focus-within h3,
+.step-card:hover h3,
+.step-card:focus-within h3,
+.master:hover .master__body h3 {
+  background-size: 100% 0.22em;
+}
+
 /* ---------- Header ---------- */
 
 .site-header {
@@ -400,12 +422,16 @@ button {
 
 .nav a {
   padding-block: 0.35rem;
-  border-bottom: 1px solid transparent;
-  transition: border-color var(--t-fast) linear;
+  background-image: var(--hand-underline);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 0.22em;
+  transition: background-size var(--t-base) var(--e-standard);
 }
 
-.nav a:hover {
-  border-color: var(--plum);
+.nav a:hover,
+.nav a:focus-visible {
+  background-size: 100% 0.22em;
 }
 
 /* ---------- Hero ---------- */
@@ -1162,7 +1188,29 @@ button {
 .about__quote em {
   font-style: normal;
   color: var(--plum);
-  background: linear-gradient(transparent 60%, var(--rose) 60% 94%, transparent 94%);
+  background-image: linear-gradient(transparent 60%, var(--rose) 60% 94%, transparent 94%);
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+
+@keyframes quote-highlight {
+  from {
+    background-size: 0% 100%;
+  }
+  to {
+    background-size: 100% 100%;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .about__quote em {
+      animation: quote-highlight linear both;
+      animation-timeline: view();
+      animation-range: entry 10% cover 38%;
+    }
+  }
 }
 
 .about__quote cite {
@@ -2030,6 +2078,33 @@ button {
 
 .site-footer a:hover {
   color: var(--rose);
+}
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-ready [data-reveal] {
+    opacity: 0;
+    translate: 0 28px;
+    transition:
+      opacity 560ms var(--e-standard),
+      translate 680ms var(--e-standard);
+    transition-delay: var(--reveal-delay, 0ms);
+    will-change: opacity, translate;
+  }
+
+  html.motion-ready [data-reveal].is-visible {
+    opacity: 1;
+    translate: 0 0;
+    will-change: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1;
+    translate: none;
+  }
 }
 
 /* ---------- Responsive ---------- */
