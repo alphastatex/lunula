@@ -27,7 +27,7 @@ last_verified: 2026-12-05
 ```powershell
 cd app
 npm ci
-npm test                     # 41/41
+npm test                     # 47/47
 $env:ADMIN_LOGIN = "admin"
 $env:ADMIN_PASSWORD_HASH = node --input-type=module -e "import('./src/auth.js').then(m=>process.stdout.write(m.hashPassword('local-only-password')))"
 $env:SESSION_SECRET = "local-only-session-secret"
@@ -41,6 +41,15 @@ npm start                    # http://127.0.0.1:8080
 - Webhook-proxy: `cd functions/tg-webhook-proxy; npm test` → 5/5.
 
 Имена переменных — в `app/env.example` (только имена, без значений).
+
+### Лендинг (anti-grid brutalism × beauty)
+
+```powershell
+npm run build:landing      # dist/ — 25 файлов (шрифты + 8 фото)
+npm run preview:landing    # http://127.0.0.1:4173/
+```
+
+Форма записи рабочая и не менялась; визуальный слой — D-32, шаг 1.
 
 ## Что внутри
 
@@ -56,6 +65,9 @@ npm start                    # http://127.0.0.1:8080
 - Админ-CRM (`/admin/`): вход по паролю (scrypt + HMAC cookie), календарь
   записей, матрица статусов, график 7 дней, блокировки.
 - Бренд: LUNULA-токены, self-host Lora / Golos Text (woff2, OFL).
+- **Лендинг** — anti-grid brutalism × beauty (D-32): визуальный слой, self-host
+  Playfair Display/Montserrat/Caveat, 8 CC0-фото, рабочая форма записи;
+  `npm run build:landing` → `dist/` (25 файлов).
 - **Референсы к записи** — вне MVP миграции (D-23); отдельный этап после G
   (предпочтительно YDB blob). Legacy-реализация только в теге.
 
