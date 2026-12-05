@@ -11,15 +11,20 @@ last_verified: 2026-12-05
 ## Где мы
 
 - Этап: **H, I, G выполнены; web-booking шаг 1 (API + источник) готов; лендинг
-  v1.7 шаг 1 — anti-grid brutalism × beauty** (D-24, D-32). Контейнер, YDB,
-  релей, бот и webhook подключены; `/start`, запись из Mini App и напоминание
-  проверены end-to-end. Референсы — вне MVP (D-23). Cloudflare удалён из `main`.
-  Следующий этап — motion-слой лендинга (шаг 2: reveals, hover-пометки,
-  кинетика цитаты), затем mobile/perf/a11y (шаг 3), деплой `dist/` и prod-E2E
-  web-booking.
+  v1.7 шаги 1–3 + дизайн-правки выполнены и задеплоен на Pages** (D-24, D-32,
+  D-33, D-34). Контейнер, YDB, релей, бот и webhook подключены; `/start`,
+  запись из Mini App и напоминание проверены end-to-end. Референсы — вне MVP
+  (D-23). Cloudflare удалён из `main`.
+- Live: https://alphastatex.github.io/lunula/ (Pages, auto-deploy); контейнер
+  `/health` ок. Осталось: ревизия с `WEB_BOOKING=true` + `PUBLIC_ORIGINS`,
+  setWebhook, живой E2E web-записи; затем замена фото.
+- Последние коммиты: `e02c0ef` (master captions), `025d3bd` (Pages workflow +
+  web-booking env), `a296ab9` (polaroid frames), `6f9dba5` (motion),
+  `85dfb5f` (marquee → ribbon, emoji → SVG).
 - Точка возврата: тег `legacy-cloudflare` → `f84b08d`.
 - Новый код: `app/` (Fastify + Mini App + админ-CRM), `functions/tg-webhook-proxy/`,
-  `scripts/deploy.ps1`, `scripts/deploy-revision.ps1`, `.github/workflows/ci.yml`.
+  `scripts/deploy.ps1`, `scripts/deploy-revision.ps1`,
+  `.github/workflows/ci.yml`, `.github/workflows/pages.yml`.
 - Старый код: `worker/`, `web/`, `wrangler.toml` **удалены из `main`** (G);
   доступны в теге `legacy-cloudflare`; CF-транспортные правки —
   `docs/legacy-cf-transport.patch`. Живые CF-ресурсы не удалялись.
@@ -96,7 +101,7 @@ last_verified: 2026-12-05
 - Форма записи и `booking.js` **не менялись**; все id/классы/шаги сохранены.
   Smoke: 5 fieldset, 14 form-хуков, 3/3 поля контактов, submit появляется.
 - 8 CC0-фото возвращены из `HEAD`; Montserrat — из `HEAD`; Playfair/Caveat и
-  OFL скачаны локально. `build:landing` → 25 файлов.
+  OFL скачаны локально. `build:landing` → 25 файлов (на шаге 1; сейчас 26).
 - Hero: CSS scroll-driven кинетика акцентного слова (desktop, reduced-motion
   выключен), фото за рамками, frosted CTA поверх фото, doodle, sticker.
   Галерея/отзывы: overlap, grain, frosted-подписи, handwritten-звёзды.
@@ -106,8 +111,34 @@ last_verified: 2026-12-05
 - Browser E2E формы против локального app (`memory`, `WEB_BOOKING=true`,
   `PUBLIC_ORIGINS=http://127.0.0.1:4173`): 6 услуг → 3 мастера → 7 дат → слот
   16:30 → контакты → success, код `3B223B83`, `RESULT: PASS`.
-- Шаг 2 (следующий): IntersectionObserver fade/slide, hover-пометки, кинетика
-  цитаты в «О студии», custom cursor (опционально).
+## Landing v1.7 — шаги 2–3, дизайн и деплой (2026-12-05)
+
+- **Motion (шаг 2):** `landing/js/motion.js` — IntersectionObserver fade/slide
+  (36 целей), `translate` (не ломает повороты), stagger до 280 ms; hover-
+  подчёркивания на nav/болях/заголовках; scroll-driven кинетика выделения
+  цитаты (`animation-timeline: view()`). Форма исключена. При
+  `prefers-reduced-motion` motion не активируется.
+- **Mobile/perf/a11y (шаг 3):** axe — 0; Lighthouse mobile 93/100/81 (SEO 63 —
+  намеренный `noindex`), desktop 98/100/81; исправлены контраст номеров шагов
+  и тач-цели, overflow из-за sticker, `fetchpriority=high` у hero-preload.
+  Overflow sweep 300–1480 — 0.
+- **Дизайн:** бегущая строка удалена → статичная «бумажная лента» (3 записки +
+  doodle); emoji болей → 5 inline SVG (unit 24×24, stroke 1.6); полароидные
+  рамки для всех фото + розовые пластыри на hero/двух работах; меловая обводка
+  попробована и удалена (выглядела плохо); подписи мастеров перенесены внутрь
+  полароида на расширенное нижнее поле, шрифт Caveat. Форма и `booking.js`
+  не менялись.
+- **Сборка/деплой:** `build:landing` → **26 файлов** (+`js/motion.js`).
+  Восстановлен `.github/workflows/pages.yml` (`actions/deploy-pages`); push в
+  `main` по путям `landing/**` или workflow пересобирает и публикует `dist/`.
+  Live Pages обновлён (run `47530658033`, commit `e02c0ef`).
+- **Live-проверки:** `hero__marquee` 0, 5/5 SVG-стикеров, 3/3 пластыря,
+  шрифты loaded, overflow 1440/500 нет; форма GET-флоу: 6 услуг → 3 мастера →
+  7 дат → 12 слотов → контакты, submit `flex`, console errors 0.
+- **API:** `/health` ок; `/api/services` после холодного старта 200 (иногда
+  первый запрос 503); `POST /api/appointments` с Pages → **401**, т.к. на
+  ревизии нет `WEB_BOOKING=true`; без `PUBLIC_ORIGINS` preflight не отвечает.
+  Скрипт ревизии уже дополнен этими env.
 
 ## Проверено локально
 
@@ -162,9 +193,8 @@ last_verified: 2026-12-05
 - `main` теперь без CF runtime; `.github/workflows/ci.yml` тестирует `app/` +
   `functions/tg-webhook-proxy/`. После G: `app` 41/41, proxy 5/5; после
   web-booking шага 1 — `app` 47/47.
-- Лендинг: `web/` ушёл в тег; текущая Pages-версия — последний деплой. Новый
-  `landing/` v1.7 (D-32) собирается в `dist/` (25 файлов); деплой на Pages —
-  шаг 3, после motion-слоя.
+- Лендинг: `web/` ушёл в тег; новый `landing/` v1.7 (D-32) собирается в
+  `dist/` (26 файлов) и задеплоен на Pages workflow (D-34).
 
 ## Web-booking (шаг 1, 2026-12-05)
 
@@ -178,17 +208,20 @@ last_verified: 2026-12-05
 - Админка: фильтр «Источник» + поле в карточке; `?source=` валидируется.
 - Тесты: `app` **47/47** (+6). Env-имена в `app/env.example`: `WEB_BOOKING`,
   `PUBLIC_ORIGINS`.
-- Ещё не сделано: env на ревизии, лендинг на Pages, живой E2E (шаги 2–3).
+- Лендинг на Pages — сделан (D-34). Ещё не сделано: `WEB_BOOKING`/
+  `PUBLIC_ORIGINS` на ревизии (скрипт готов), `setWebhook` с новым секретом,
+  живой E2E web-записи.
 
 ## Следующий шаг
 
-1. Шаг 2 лендинга: IntersectionObserver fade/slide, hover-пометки, кинетика
-   цитаты в «О студии», custom cursor (опционально); затем шаг 3 —
-   mobile/perf/a11y-полировка, axe/Lighthouse.
-2. Задеплоить `dist/` (25 файлов) на Pages, подключить форму к контейнеру
-   (`PUBLIC_ORIGINS`), CTA/форма без обязательного Telegram.
-3. Ревизия с `WEB_BOOKING=true`; живой E2E из браузера (источник «Сайт») и из
-   Telegram (источник «Telegram»).
+1. Ревизия контейнера: `. .\scripts\deploy-revision.ps1` (скрипт уже выставляет
+   `WEB_BOOKING=true`, `PUBLIC_ORIGINS=https://alphastatex.github.io`); нужны
+   `TELEGRAM_CHAT_ID` и пароль админа. После ревизии — `setWebhook` с новым
+   `$webhookSecret`.
+2. Живой E2E: web-запись с Pages (источник «Сайт») и запись из Telegram
+   (источник «Telegram»).
+3. Заменить 8 фото на сгенерированные в едином стиле (рамки/подписи не зависят
+   от содержимого).
 4. Референсы на YDB (D-23) — отдельный этап.
 5. Финальный коммит/пуш — только по явной просьбе.
 
@@ -220,9 +253,20 @@ last_verified: 2026-12-05
   Спрашивает `TELEGRAM_CHAT_ID`, `ADMIN_LOGIN`, пароль (ввод скрыт); читает
   bot token и `signingSecret` из релея; генерирует `SESSION_SECRET` и
   `TELEGRAM_WEBHOOK_SECRET`; создаёт ревизию, разрешает публичный invoke,
-  проверяет `/health`. Параметры: `-ContainerName`, `-Image`,
-  `-ServiceAccountId`, `-YdbEndpoint`, `-YdbDatabase`, `-RelayBase`,
-  `-MiniAppUrl`, `-VpsHost`, `-SshKey`.
+  проверяет `/health`. Дополнительно выставляет `WEB_BOOKING=true` и
+  `PUBLIC_ORIGINS` (по умолчанию `https://alphastatex.github.io`). Параметры:
+  `-ContainerName`, `-Image`, `-ServiceAccountId`, `-YdbEndpoint`,
+  `-YdbDatabase`, `-RelayBase`, `-MiniAppUrl`, `-PublicOrigins`, `-VpsHost`,
+  `-SshKey`.
+
+- `.github/workflows/pages.yml` — сборка `dist/` и деплой на GitHub Pages через
+  `actions/deploy-pages`. Триггер: push в `main` по `landing/**`,
+  `scripts/build-landing.mjs` или сам workflow; плюс `workflow_dispatch`.
+
+- Локальный просмотр лендинга: `npm run build:landing; npm run preview:landing`
+  → http://127.0.0.1:4173/ (смотрит `dist/`). В исходнике `landing/js/config.js`
+  нет — он генерируется сборкой, поэтому открывать `landing/index.html`
+  напрямую нельзя (форма покажет «Запись временно недоступна»).
 
 - `scripts/remote-build.sh` — удалённая сборка/пуш, вызывается из `deploy.ps1`.
 
@@ -260,9 +304,10 @@ env-секреты. В скриптах JSON парсится в перемен�
 - Релей **один на проекты**: `/tg/<project>/<method>` + HMAC, токены в
   `/etc/telegram-relay/projects.json`. Для LUNULA — свой slug и свой
   `signingSecret`.
-- Лендинг: `landing/` v1.7 (D-32), `dist/` — 25 файлов; форма записи рабочая и
-  не менялась. Старый `web/` — в теге `legacy-cloudflare`; текущая Pages-версия —
-  последний дизайн-деплой, пока v1.7 не задеплоен.
+- Лендинг: `landing/` v1.7, `dist/` — 26 файлов, live Pages
+  https://alphastatex.github.io/lunula/ (auto-deploy через workflow). Форма
+  записи рабочая и не менялась; web-запись ждёт ревизию. Старый `web/` — в теге
+  `legacy-cloudflare`.
 - Домен контейнера по умолчанию — `containers.yandexcloud.net`.
 
 ## Правила
