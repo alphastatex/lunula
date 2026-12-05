@@ -309,6 +309,27 @@ last_verified: 2026-12-05
   `/health` ok, `/mini-app/` → 200, theme-CSS 200; `/api/services` → 200 (6)
   после прогрева.
 
+## Фикс webhook `/start` (2026-12-05)
+
+- Симптом: бот не присылал кнопку Mini App на `/start`. Диагностика через
+  `getWebhookInfo` (с VPS): webhook указывал на proxy-функцию
+  `lunula-tg-webhook-proxy`, pending 3, `last_error_message: Connection timed
+  out`.
+- Причина 1: `TELEGRAM_WEBHOOK_SECRET` у версии функции не совпадал с env
+  контейнера (функция отвечала 403). Создана новая версия функции
+  `d4es9t314cvtvgg68e9f` с текущим секретом, timeout 20s; цепочка
+  function → container проверена (200).
+- Причина 2: Telegram не достукивался до `functions.yandexcloud.net`
+  (`Connection timed out`, retry каждые ~30 с). Webhook переключён напрямую на
+  `https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/telegram/webhook`
+  через relay-admin `setWebhook`; `drop_pending_updates=true`,
+  `allowed_updates=[message,callback_query]`. Функция обновлена и остаётся
+  fallback.
+- Проверка: `getWebhookInfo` → url контейнера, `pending=0`, без `last_error`;
+  тестовый `/start` через webhook → `{ok:true,replied:"start"}`.
+- Доказательство: HANDOFF/PROCESS, relay `projects.json` (без значений),
+  YC function version `d4es9t314cvtvgg68e9f`.
+
 ## Полиш (2026-12-05)
 
 - `landing/js/refs.js`: после успешной отправки фото file picker (label)
