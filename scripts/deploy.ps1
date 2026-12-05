@@ -41,8 +41,8 @@ if ($DryRun) {
 Push-Location $projectRoot
 try {
   Write-Host "1/4: refreshing docker login on VPS (IAM token, not printed)..."
-  $iam = yc iam create-token
-  $iam | & ssh @sshOptions $VpsHost "docker login --username iam --password-stdin cr.yandex"
+  $iam = (yc iam create-token).Trim()
+  $iam | & ssh @sshOptions $VpsHost "tr -d '\r' | docker login --username iam --password-stdin cr.yandex"
   Remove-Variable iam
 
   Write-Host "2/4: packing $AppDir..."
@@ -50,7 +50,7 @@ try {
 
   Write-Host "3/4: uploading and building on VPS..."
   & scp @sshOptions $archive "${VpsHost}:/root/app.tgz"
-  Get-Content -Raw (Join-Path $PSScriptRoot "remote-build.sh") |
+  [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot "remote-build.sh")) |
     & ssh @sshOptions $VpsHost "tr -d '\r' | bash -s -- $Tag $RegistryId $ImageName"
 
   Write-Host "4/4: verifying image in registry..."
