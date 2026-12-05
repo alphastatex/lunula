@@ -269,3 +269,48 @@ Pages, домен контейнера `containers.yandexcloud.net`.
    reset → `pickerHidden:false`, `boxHidden:true`.
 4. **Доказательство.** `landing/js/refs.js`, `app/src/public/admin.js`,
    `dist/`, `HANDOFF.md`.
+
+## 2026-12-05 — очистка тестовых записей
+
+1. **Запрос владельца.** Отменить `AF83D162`, `17488CB5`, `8CD1B2DF` и
+   последние refs-тесты; фото при отмене удаляются.
+2. **Доступ.** Админ-сессии/пароля локально нет; использован `yc` +
+   `ydb-sdk` с временным IAM-токеном (значения не печатались). Сначала
+   read-only инвентаризация: найдено 10 записей, 1 ref-строка у `8CD1B2DF`.
+3. **Dry-run.** Проверены статусы и будущие слоты: `AF83D162` confirmed/web,
+   `17488CB5` confirmed/telegram, `8CD1B2DF` pending/web + 1 ref; все
+   подходят под отмену.
+4. **Отмена.** Для каждой записи выполнены те же шаги, что в
+   `cancelAppointment`: `status=cancelled`, `updatedAt`, удаление
+   `appointment_slots`, pending-`notifications` → `skipped`, удаление
+   `appointment_refs`.
+5. **Проверка.** Все три — `cancelled`; слотов 0; refs 0 (таблица пуста);
+   уведомления `skipped` по 2 на запись. `C2E7D344` уже был cancelled,
+   `4B3D1C2B` остаётся completed — не трогали.
+6. **Доказательство.** YDB-выгрузка до/после; `HANDOFF.md`.
+7. **Деплой admin-фикса.** Собран и запушен `lunula:h6`
+   (`sha256:174a48b5755890542271dbb3776afcb3175ff2ade3817551c71e30083e680e53`),
+   ревизия `bbagi2n31n67v5v4bqk3` ACTIVE. Владелец подтвердил в `/admin/`:
+   фильтр «Источник» применяется сразу; тестовые записи — «отменена».
+   `/health` → `ydb`, `/admin/` → 200.
+
+## 2026-12-05 — фото v2 и стикеры (шаги 1–2)
+
+1. **Дубли фото.** `master-anya` в about заменён на `about-anya` (подпись
+   «в студии · тонкая линия»), `work-paint` в bento — на `work-pause`;
+   карточка мастера и галерея остались на прежних кадрах.
+2. **Стикеры.** Владелец сгенерировал 4 PNG 1024×1024 на белом фоне.
+   Обработка Pillow: flood-fill белого фона, альфа-канал, trim + padding,
+   ресайз 256×256, WebP lossless; лис слегка приглушён по насыщенности.
+   Расстановка: cat → hero, bunny → bento-note, fox → галерейная записка,
+   bear → booking-aside; все `aria-hidden`, `pointer-events:none`.
+3. **CSS.** Первый прогон показал, что `.work img` растягивает лису на всю
+   записку; добавлен более специфичный `.work .sticker-art` с фиксированной
+   шириной и `object-fit: contain`. На ≤640px bunny/bear скрыты.
+4. **Проверки.** `build:landing` → **33 файла**; app 50/50; proxy 5/5;
+   14 `<img>` загружаются; overflow 300–1480 → 0 (вне потока только
+   skip-link/honeypot); axe 0 на 1440/500; скриншоты 1440×9619 и 500×13545;
+   crops стикеров проверены визуально.
+5. **Доказательство.** `landing/img/photos/*`, `landing/img/stickers/*`,
+   `landing/index.html`, `landing/css/landing.css`, `docs/PHOTO-CREDITS.md`,
+   `HANDOFF.md`.

@@ -45,7 +45,7 @@ npm start                    # http://127.0.0.1:8080
 ### Лендинг (anti-grid brutalism × beauty)
 
 ```powershell
-npm run build:landing      # dist/ — 25 файлов (шрифты + 8 фото)
+npm run build:landing      # dist/ — 33 файла (шрифты + 10 фото + 4 стикера)
 npm run preview:landing    # http://127.0.0.1:4173/
 ```
 
@@ -66,8 +66,8 @@ npm run preview:landing    # http://127.0.0.1:4173/
   записей, матрица статусов, график 7 дней, блокировки.
 - Бренд: LUNULA-токены, self-host Lora / Golos Text (woff2, OFL).
 - **Лендинг** — anti-grid brutalism × beauty (D-32): визуальный слой, self-host
-  Playfair Display/Montserrat/Caveat, 8 AI-generated демо-фото, рабочая форма
-  записи; `npm run build:landing` → `dist/` (27 файлов).
+  Playfair Display/Montserrat/Caveat, 10 AI-generated демо-фото и 4 стикера,
+  рабочая форма записи; `npm run build:landing` → `dist/` (33 файла).
 - **Референсы к записи** — реализованы (D-36): до 3 фото, YDB
   `appointment_refs`, загрузка из Mini App и лендинга; legacy-версия только в
   теге `legacy-cloudflare`.

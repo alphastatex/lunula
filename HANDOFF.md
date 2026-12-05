@@ -15,8 +15,9 @@ last_verified: 2026-12-05
   релей, бот и webhook подключены; `/start`, запись из Mini App, напоминание,
   web-запись, референсы из Mini App и с сайта, удаление фото при отмене —
   проверены end-to-end. Cloudflare удалён из `main`.
-- Prod: ревизия `bbagpcfkdpvnp1b1g159` на образе `lunula:h5`
-  (`WEB_BOOKING=true`, `PUBLIC_ORIGINS=https://alphastatex.github.io`),
+- Prod: ревизия `bbagi2n31n67v5v4bqk3` на образе `lunula:h6`
+  (digest `sha256:174a48b5755890542271dbb3776afcb3175ff2ade3817551c71e30083e680e53`;
+  `WEB_BOOKING=true`, `PUBLIC_ORIGINS=https://alphastatex.github.io`),
   `setWebhook` обновлён; `/health` → `repository:"ydb"`, `ydbReady:true`,
   `OPTIONS → 204` (включая `PUT`).
 - Live: https://alphastatex.github.io/lunula/ (Pages, auto-deploy);
@@ -238,22 +239,27 @@ last_verified: 2026-12-05
   `private, no-store`, `nosniff`; CORS разрешает `PUT`.
 - Отмена/неявка удаляет все фото, запись остаётся. Проверено вживую: Mini App и
   сайт → миниатюры в CRM → отмена → фото исчезли, запись осталась.
-- Тесты: `app` **50/50** (+3 по refs); `build:landing` — **27 файлов**.
+- Тесты: `app` **50/50** (+3 по refs); `build:landing` — **33 файла**.
 
-## Фото-сет (2026-12-05)
+## Фото и стикеры (2026-12-05, шаги 1–2)
 
-- 8 фото в `landing/img/photos/` заменены на AI-generated демо-набор,
-  сгенерированный владельцем в Nano Banana (Gemini) по промптам проекта
-  (D-25). Рамки/подписи не менялись — они не зависят от содержимого.
-- Итоговые файлы: hero 1000×1250, остальные 900×1125, WebP q82; вес 44–77 КБ
-  на файл; метаданные удалены. Исходники 2K в репозиторий не коммитятся.
+- Фото-набор расширен до 10: дубль `master-anya` в about заменён на
+  `about-anya.webp` (подпись «в студии · тонкая линия»), дубль `work-paint`
+  в bento — на `work-pause.webp`; в карточке мастера и галерее остались
+  прежние кадры.
+- 4 AI-generated стикера (`cat`, `bunny`, `fox`, `bear`) в
+  `landing/img/stickers/`: белый фон удалён, альфа-канал, 256×256 WebP
+  lossless. Расставлены в hero, bento-note, галерейной записке и
+  booking-aside (`aria-hidden`); на ≤640px bunny/bear скрыты.
+- Обработка фото: hero 1000×1250, остальные 900×1125, WebP q82; вес 42–78 КБ.
+  Исходники 2K/1K в репозиторий не коммитятся.
 - Кредиты/происхождение: `docs/PHOTO-CREDITS.md` (AI-generated, сторонних
   стоковых лицензий нет).
-- Проверки: `build:landing` → **27 файлов**; app **50/50**; proxy **5/5**;
-  все 10 `<img>` загружаются; overflow sweep 300–1480 → 0
-  (`scrollWidth == clientWidth`); шрифты `loaded`; скриншоты 1440×9619 и
-  500×13545 — визуально ок, фото в палитре и едином стиле; axe 0 нарушений
-  (1440/500; `incomplete`: `color-contrast`, `aria-prohibited-attr`).
+- Проверки: `build:landing` → **33 файла**; app **50/50**; proxy **5/5**;
+  все 14 `<img>` (10 фото + 4 стикера) загружаются; overflow sweep 300–1480 →
+  0 (`scrollWidth == clientWidth`; вне потока только skip-link/honeypot);
+  шрифты `loaded`; axe 0 нарушений (1440/500; `incomplete`:
+  `color-contrast`, `aria-prohibited-attr`); скриншоты 1440×9619 и 500×13545.
 
 ## Полиш (2026-12-05)
 
@@ -264,13 +270,24 @@ last_verified: 2026-12-05
 - `app/src/public/admin.js`: добавлен `change`-обработчик `#filter-source`;
   фильтр «Источник» теперь применяется сразу, без кнопки «Обновить».
 - Проверки: `node --check` refs.js/admin.js/mini-app app.js; app **50/50**;
-  proxy **5/5**; `build:landing` → **27 файлов**.
+  proxy **5/5**; `build:landing` → **33 файла**.
+
+## Тестовые записи (2026-12-05)
+
+- Отменены `AF83D162`, `17488CB5`, `8CD1B2DF`; у `8CD1B2DF` удалён 1 ref-файл.
+- Проверено в YDB: статусы `cancelled`, `appointment_slots` — 0,
+  `appointment_refs` — 0 всего, pending-напоминания → `skipped` (по 2 на запись).
+- `C2E7D344` уже был `cancelled`; `4B3D1C2B` остаётся `completed` (визит прошёл),
+  его не трогали.
 
 ## Следующий шаг
 
-1. Опционально: отменить/очистить тестовые записи (`AF83D162`, `17488CB5`,
-   `8CD1B2DF` и последние тестовые refs-записи).
-2. Финальный коммит/пуш — только по явной просьбе.
+1. Шаг 3: шейдер волны Paper Shaders — вендорить минимальный subset локально,
+   перекрасить в cream/rose/plum, разместить в booking-секции (рекомендация);
+   ждёт подтверждения места.
+2. Записей для очистки не осталось; admin-фикс `#filter-source` live в ревизии
+   `bbagi2n31n67v5v4bqk3` (`lunula:h6`); лендинг и refs-полиш live на Pages.
+3. Коммит/пуш текущих доков — только по явной просьбе.
 
 ## Скрипты и операции (шпаргалка)
 
@@ -280,7 +297,7 @@ last_verified: 2026-12-05
 
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 `
-    -Tag h5 -RegistryId crpas08h62b4vgfl7a23 -ImageName lunula `
+    -Tag h6 -RegistryId crpas08h62b4vgfl7a23 -ImageName lunula `
     -VpsHost root@79.137.205.109 `
     -SshKey "$env:USERPROFILE\.ssh\lunula_deploy_ed25519"
   ```
@@ -353,7 +370,7 @@ env-секреты. В скриптах JSON парсится в перемен�
 - Релей **один на проекты**: `/tg/<project>/<method>` + HMAC, токены в
   `/etc/telegram-relay/projects.json`. Для LUNULA — свой slug и свой
   `signingSecret`.
-- Лендинг: `landing/` v1.7, `dist/` — 27 файлов, live Pages
+- Лендинг: `landing/` v1.7, `dist/` — 33 файла, live Pages
   https://alphastatex.github.io/lunula/ (auto-deploy через workflow). Форма
   записи рабочая и не менялась; web-запись ждёт ревизию. Старый `web/` — в теге
   `legacy-cloudflare`.

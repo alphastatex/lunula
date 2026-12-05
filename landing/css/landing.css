@@ -337,6 +337,51 @@ button {
   transform: rotate(7deg);
 }
 
+.sticker-art {
+  position: absolute;
+  z-index: 6;
+  width: clamp(52px, 5.4vw, 78px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(2px 5px 0 rgba(107, 78, 113, 0.16));
+}
+
+.sticker-art--cat {
+  left: 0.8rem;
+  top: 0.8rem;
+  bottom: auto;
+  transform: rotate(-9deg);
+}
+
+.sticker-art--bunny {
+  top: 0.55rem;
+  right: 0.55rem;
+  width: clamp(48px, 4.6vw, 64px);
+  transform: rotate(7deg);
+}
+
+.sticker-art--fox {
+  right: 0.55rem;
+  bottom: 0.55rem;
+  width: clamp(48px, 4.6vw, 64px);
+  transform: rotate(6deg);
+}
+
+.sticker-art--bear {
+  right: 0.7rem;
+  bottom: 0.7rem;
+  width: clamp(52px, 5vw, 70px);
+  transform: rotate(-6deg);
+}
+
+.work .sticker-art {
+  width: clamp(48px, 4.6vw, 64px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(2px 5px 0 rgba(107, 78, 113, 0.16));
+}
+
 .stars {
   font-family: var(--font-hand);
   font-size: 1.2rem;
@@ -2562,6 +2607,26 @@ button {
     right: 0.6rem;
   }
 
+  .sticker-art {
+    width: 56px;
+  }
+
+  .sticker-art--cat {
+    left: 0.3rem;
+    top: 0.6rem;
+    bottom: auto;
+  }
+
+  .sticker-art--fox {
+    right: 0.4rem;
+    bottom: 0.4rem;
+    width: 52px;
+  }
+
+  .work .sticker-art {
+    width: 52px;
+  }
+
   .pains__wall {
     grid-template-columns: 1fr;
   }
@@ -2654,6 +2719,11 @@ button {
 
   .contacts__card {
     padding: 1.3rem;
+  }
+
+  .sticker-art--bunny,
+  .sticker-art--bear {
+    display: none;
   }
 
   .site-footer__inner {
