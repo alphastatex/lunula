@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="landing">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LUNULA — нейл-студия в Москве, запись без звонков</title>
+    <meta
+      name="description"
+      content="LUNULA — демо-нейл-студия в Москве: маникюр, педикюр и уход. Выберите услугу, мастера и время — запись прямо на сайте. Так могло бы быть у вас."
+    />
+    <meta name="theme-color" content="#EDEBDD" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:title" content="LUNULA — нейл-студия, запись без звонков" />
+    <meta
+      property="og:description"
+      content="Маникюр, педикюр и уход. Выберите удобное время — остальное обсудим на месте."
+    />
+    <link rel="icon" href="./img/favicon.svg" type="image/svg+xml" />
+    <link
+      rel="preload"
+      href="./assets/fonts/poiret-one-normal-cyrillic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="./assets/fonts/montserrat-normal-cyrillic.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./assets/tokens.css" />
+    <link rel="stylesheet" href="./css/base.css" />
+    <link rel="stylesheet" href="./css/landing.css" />
+    <noscript>
+      <style>
+        .rail { min-height: 0; }
+        .rail__sticky { position: static; height: auto; overflow: visible; }
+        .rail__track {
+          flex-direction: column;
+          align-items: stretch;
+          gap: var(--s-xl);
+          padding-block: var(--s-2xl);
+          transform: none !important;
+        }
+        .rail-panel,
+        .rail-panel--intro,
+        .rail-panel--master,
+        .rail-panel--work,
+        .rail-panel--wide { width: auto; transform: none; }
+        .rail-panel--master .master-card {
+          grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+          align-items: end;
+          gap: var(--s-m);
+        }
+      </style>
+    </noscript>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">К содержанию</a>
+
+    <header class="site-header" data-header>
+      <div class="container site-header__inner">
+        <a class="brand" href="./" aria-label="LUNULA, на главную">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span>LUNULA</span>
+        </a>
+
+        <nav class="site-nav" aria-label="Разделы">
+          <a href="#masters">Мастера</a>
+          <a href="#services">Услуги</a>
+          <a href="#booking">Запись</a>
+          <a href="#contacts">Контакты</a>
+        </nav>
+
+        <a class="btn btn--sm site-header__cta" href="#booking">Записаться</a>
+
+        <button
+          class="nav-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-nav-toggle
+        >
+          <span class="visually-hidden">Меню</span>
+          <span class="nav-toggle__bars" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <nav
+        class="mobile-menu"
+        id="mobile-menu"
+        aria-label="Мобильное меню"
+        data-mobile-menu
+        hidden
+      >
+        <div class="container mobile-menu__inner">
+          <a href="#masters">Мастера</a>
+          <a href="#services">Услуги</a>
+          <a href="#booking">Запись</a>
+          <a href="#contacts">Контакты</a>
+          <a class="btn btn--sm" href="#booking">Записаться</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__media" aria-hidden="true">
+          <img
+            src="./img/photos/hero-hands.webp"
+            alt=""
+            width="1000"
+            height="1250"
+            fetchpriority="high"
+          />
+          <div class="hero__grade"></div>
+          <div class="hero__lens"></div>
+        </div>
+
+        <span class="hero__word" data-word="LUNULA" aria-hidden="true"></span>
+
+        <div class="container hero__inner">
+          <div class="hero__copy">
+            <p class="eyebrow">
+              <span class="eyebrow__dot" aria-hidden="true"></span>
+              Нейл-студия · Москва
+            </p>
+            <h1 class="hero__title" id="hero-title">
+              Тихий ритуал <span class="accent">для рук</span>
+            </h1>
+            <p class="lede hero__lede">
+              Маникюр, педикюр и уход. Выберите удобное время — остальное
+              обсудим на месте.
+            </p>
+            <div class="hero__actions">
+              <a class="btn" href="#booking">Выбрать время</a>
+              <a class="text-link" href="#masters">Мастера и работы <span>→</span></a>
+            </div>
+          </div>
+
+          <p class="hero__note" aria-hidden="true">
+            Один визит — один мастер.<br />
+            15 минут запаса между гостями.
+          </p>
+        </div>
+
+        <div class="container hero__ticket-wrap">
+          <dl class="hero__meta">
+            <div>
+              <dt>Мастера в студии</dt>
+              <dd>3</dd>
+            </div>
+            <div>
+              <dt>Между визитами</dt>
+              <dd>15 мин</dd>
+            </div>
+            <div>
+              <dt>Пн–Сб, по записи</dt>
+              <dd>10:00–21:00</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="manifesto" aria-labelledby="manifesto-title">
+        <div class="container manifesto__inner" data-reveal>
+          <p class="eyebrow">Манифест</p>
+          <h2 class="manifesto__title" id="manifesto-title">
+            Маникюр — это пауза.
+            <span class="accent">Мы её бережём.</span>
+          </h2>
+          <p class="manifesto__note">
+            Три мастера, шесть услуг и тишина вместо суеты.
+          </p>
+        </div>
+      </section>
+
+      <section
+        class="rail"
+        id="masters"
+        data-rail
+        aria-labelledby="masters-title"
+      >
+        <div class="rail__sticky">
+          <div class="rail__track" data-rail-track>
+            <article class="rail-panel rail-panel--intro">
+              <p class="eyebrow eyebrow--inverse">Мастера</p>
+              <h2 id="masters-title">Три руки,<br />один ритм</h2>
+              <p class="rail__lede">
+                Выберите, к кому хотите в кресло. Можно довериться и первому
+                свободному.
+              </p>
+              <span class="rail__hint" aria-hidden="true">Листайте вниз →</span>
+            </article>
+
+            <article class="rail-panel rail-panel--master">
+              <figure class="master-card">
+                <div class="master-card__photo">
+                  <img
+                    src="./img/photos/master-anya.webp"
+                    alt=""
+                    width="900"
+                    height="1125"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="master-card__wash" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <h3>Аня</h3>
+                  <p>Тонкая линия, френч, уход</p>
+                  <a class="text-link" href="#booking">Записаться к Ане <span>→</span></a>
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="rail-panel rail-panel--master">
+              <figure class="master-card">
+                <div class="master-card__photo">
+                  <img
+                    src="./img/photos/master-margo.webp"
+                    alt=""
+                    width="900"
+                    height="1125"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="master-card__wash" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <h3>Марго</h3>
+                  <p>Цвет, глянец, сложные оттенки</p>
+                  <a class="text-link" href="#booking">Записаться к Марго <span>→</span></a>
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="rail-panel rail-panel--master">
+              <figure class="master-card">
+                <div class="master-card__photo">
+                  <img
+                    src="./img/photos/master-kira.webp"
+                    alt=""
+                    width="900"
+                    height="1125"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span class="master-card__wash" aria-hidden="true"></span>
+                </div>
+                <figcaption>
+                  <h3>Кира</h3>
+                  <p>Дизайн, стразы, архитектура ногтя</p>
+                  <a class="text-link" href="#booking">Записаться к Кире <span>→</span></a>
+                </figcaption>
+              </figure>
+            </article>
+
+            <article class="rail-panel rail-panel--work">
+              <div class="work-card">
+                <img
+                  src="./img/photos/work-julia.webp"
+                  alt="Маникюр с тёмным покрытием на фоне хвои"
+                  width="900"
+                  height="1200"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <p>Лиловый глянец</p>
+              </div>
+            </article>
+
+            <article class="rail-panel rail-panel--work rail-panel--wide">
+              <div class="work-card">
+                <img
+                  src="./img/photos/work-allef.webp"
+                  alt="Две руки с маникюром в тёмном свете"
+                  width="900"
+                  height="1200"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <p>Тёплый нюд и тёмный акцент</p>
+              </div>
+            </article>
+
+            <article class="rail-panel rail-panel--work">
+              <div class="work-card">
+                <img
+                  src="./img/photos/work-rings.webp"
+                  alt="Руки с маникюром и кольцами"
+                  width="900"
+                  height="1200"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <p>Френч и тонкие украшения</p>
+              </div>
+            </article>
+
+            <article class="rail-panel rail-panel--work">
+              <div class="work-card">
+                <img
+                  src="./img/photos/work-paint.webp"
+                  alt="Мастер наносит покрытие на ногти"
+                  width="900"
+                  height="1200"
+                  loading="lazy"
+                  decoding="async"
+                />
+                <p>Тонкая линия</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="lab section" id="lab" aria-labelledby="lab-title">
+        <div class="container lab__layout">
+          <div class="lab__copy" data-reveal>
+            <p class="eyebrow">Примерка</p>
+            <h2 id="lab-title">Посмотрите дизайн в объёме</h2>
+            <p class="lab__text">
+              Покрутите — покажем шесть вариантов. Это демо-примерка, а не
+              обещание точной текстуры.
+            </p>
+            <p class="lab__names">
+              Френч · тонкая линия · V-френч · кэт-ай · цветок · глянец
+            </p>
+          </div>
+
+          <div class="lab__stage-wrap" data-reveal>
+            <div class="lab__stage" data-stage>
+              <span class="lab__word" data-word="LUNULA" aria-hidden="true"></span>
+              <div class="lab__arch" aria-hidden="true"></div>
+
+              <div class="lab__nail" data-nail>
+                <canvas id="nail-canvas" class="lab__canvas" aria-hidden="true"></canvas>
+
+                <div class="lab__poster" aria-hidden="true">
+                  <svg viewBox="0 0 240 400" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                      <linearGradient id="nailBody" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#F7E9DA" />
+                        <stop offset="0.55" stop-color="#E4C3AC" />
+                        <stop offset="1" stop-color="#CFA187" />
+                      </linearGradient>
+                      <linearGradient id="nailTip" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#FFFDF7" />
+                        <stop offset="1" stop-color="#EFE1D1" />
+                      </linearGradient>
+                      <linearGradient id="nailGloss" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#ffffff" stop-opacity="0.55" />
+                        <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+                      </linearGradient>
+                    </defs>
+                    <g transform="rotate(-13 120 200)">
+                      <path
+                        d="M120 18C186 86 196 232 120 382C44 232 54 86 120 18Z"
+                        fill="url(#nailBody)"
+                      />
+                      <path
+                        d="M120 18C152 56 172 104 178 146C150 118 90 118 62 146C68 104 88 56 120 18Z"
+                        fill="url(#nailTip)"
+                      />
+                      <path
+                        d="M104 46C92 116 92 236 112 340C102 236 104 118 118 44Z"
+                        fill="url(#nailGloss)"
+                        opacity="0.7"
+                      />
+                      <ellipse cx="120" cy="120" rx="34" ry="52" fill="#ffffff" opacity="0.12" />
+                      <circle cx="139" cy="96" r="4.5" fill="#0F3D3A" opacity="0.85" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <p class="visually-hidden" data-caption hidden>
+                <span data-design-num>01</span>
+                <span data-design-name>Лиловый френч</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="services section" id="services" aria-labelledby="services-title">
+        <div class="container">
+          <header class="section-head" data-reveal>
+            <p class="eyebrow">Услуги</p>
+            <h2 id="services-title">Сразу видно, сколько это займёт</h2>
+            <p class="section-head__note">
+              Цена и длительность — без сюрпризов в чеке. Между визитами —
+              15 минут запаса.
+            </p>
+          </header>
+
+          <div class="services__layout">
+            <ol class="price-list" data-reveal>
+              <li class="price-list__row">
+                <div class="price-list__body">
+                  <h3>Классический маникюр</h3>
+                  <p>Форма, кутикула, уход. Без покрытия.</p>
+                </div>
+                <span class="price-list__dur">30 мин</span>
+                <span class="price-list__price">1 700 ₽</span>
+              </li>
+              <li class="price-list__row">
+                <div class="price-list__body">
+                  <h3>Маникюр + гель-лак</h3>
+                  <p>Цвет держится до трёх недель.</p>
+                </div>
+                <span class="price-list__dur">60 мин</span>
+                <span class="price-list__price">2 900 ₽</span>
+              </li>
+              <li class="price-list__row">
+                <div class="price-list__body">
+                  <h3>Спа-маникюр</h3>
+                  <p>Ванночка, скраб, маска и массаж.</p>
+                </div>
+                <span class="price-list__dur">75 мин</span>
+                <span class="price-list__price">2 900 ₽</span>
+              </li>
+              <li class="price-list__row">
+                <div class="price-list__body">
+                  <h3>Японский маникюр</h3>
+                  <p>Полировка и уход без покрытия.</p>
+                </div>
+                <span class="price-list__dur">60 мин</span>
+                <span class="price-list__price">2 600 ₽</span>
+              </li>
+              <li class="price-list__row">
+                <div class="price-list__body">
+                  <h3>Педикюр + покрытие лаком</h3>
+                  <p>Стопы, ногти, покрытие.</p>
+                </div>
+                <span class="price-list__dur">60 мин</span>
+                <span class="price-list__price">3 100 ₽</span>
+              </li>
+              <li class="price-list__row">
+                <div class="price-list__body">
+                  <h3>«Всё включено»</h3>
+                  <p>Маникюр, педикюр и покрытие за один визит.</p>
+                </div>
+                <span class="price-list__dur">150 мин</span>
+                <span class="price-list__price">5 900 ₽</span>
+              </li>
+            </ol>
+
+            <aside class="services__note" data-reveal>
+              <p>
+                15 минут между визитами — чтобы не спешить и не задерживать
+                следующую гостью.
+              </p>
+              <dl class="services__facts">
+                <div>
+                  <dt>Часы</dt>
+                  <dd>Пн–Сб, 10:00–21:00</dd>
+                </div>
+                <div>
+                  <dt>Мастера</dt>
+                  <dd>Аня, Марго, Кира</dd>
+                </div>
+              </dl>
+              <a class="btn btn--ghost" href="#booking">Выбрать время</a>
+            </aside>
+          </div>
+        </div>
+      </section>
+
+      <section class="approach section" id="approach" aria-labelledby="approach-title">
+        <div class="container">
+          <header class="section-head section-head--split" data-reveal>
+            <div>
+              <p class="eyebrow">Подход</p>
+              <h2 id="approach-title">На чём держится визит</h2>
+            </div>
+            <p class="section-head__note">
+              Ничего лишнего: только время, руки и спокойный темп.
+            </p>
+          </header>
+
+          <ol class="approach__list">
+            <li class="approach__item" data-reveal>
+              <p class="approach__label">Время</p>
+              <h3>Ваше время — только ваше</h3>
+              <p>
+                Записи не пересекаются: пока вы в кресле, мастер занят только
+                вами.
+              </p>
+            </li>
+            <li class="approach__item" data-reveal>
+              <p class="approach__label">Запись</p>
+              <h3>Без Telegram и звонков</h3>
+              <p>
+                Оставьте имя и телефон здесь. Аккаунт и мессенджер не нужны.
+              </p>
+            </li>
+            <li class="approach__item" data-reveal>
+              <p class="approach__label">Память</p>
+              <h3>Напомним заранее</h3>
+              <p>Накануне и за пару часов до визита — коротким сообщением.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="booking" id="booking" aria-labelledby="booking-title">
+        <div class="container booking__inner">
+          <div class="booking__aside" data-reveal>
+            <p class="eyebrow eyebrow--inverse">Запись</p>
+            <h2 id="booking-title">Выберите услугу и время</h2>
+            <p class="booking__note">
+              Имя и телефон — чтобы подтвердить визит. Ничего лишнего.
+            </p>
+
+            <dl class="booking__summary" aria-live="polite">
+              <div>
+                <dt>Услуга</dt>
+                <dd data-summary-service>—</dd>
+              </div>
+              <div>
+                <dt>Мастер</dt>
+                <dd data-summary-master>—</dd>
+              </div>
+              <div>
+                <dt>Дата</dt>
+                <dd data-summary-date>—</dd>
+              </div>
+              <div>
+                <dt>Время</dt>
+                <dd data-summary-time>—</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="booking__card">
+            <noscript>
+              <p class="form-state">
+                Для онлайн-записи включите JavaScript — остальное работает без него.
+              </p>
+            </noscript>
+            <form id="booking-form" class="booking-form" novalidate>
+              <fieldset class="step" data-step="service">
+                <legend>Услуга</legend>
+                <div class="choice-list" id="service-options"></div>
+                <p class="form-state" id="service-state" role="status" aria-live="polite">
+                  Загружаем услуги…
+                </p>
+              </fieldset>
+
+              <fieldset class="step" data-step="master" disabled>
+                <legend>Мастер</legend>
+                <div class="choice-list choice-list--inline" id="master-options"></div>
+                <p class="form-state" id="master-state" role="status" aria-live="polite">
+                  Сначала выберите услугу.
+                </p>
+              </fieldset>
+
+              <fieldset class="step" data-step="date" disabled>
+                <legend>Дата</legend>
+                <div class="date-field">
+                  <label for="booking-date">День визита</label>
+                  <input id="booking-date" name="date" type="date" required />
+                </div>
+                <div class="date-chips" id="date-chips" aria-label="Ближайшие дни"></div>
+              </fieldset>
+
+              <fieldset class="step" data-step="slots" disabled>
+                <legend>Время</legend>
+                <div class="slots" id="slots" role="group" aria-label="Свободное время"></div>
+                <p class="form-state" id="slots-state" role="status" aria-live="polite">
+                  Выберите мастера и дату.
+                </p>
+              </fieldset>
+
+              <fieldset class="step" data-step="contacts" disabled>
+                <legend>Контакты</legend>
+                <div class="fields">
+                  <label class="field">
+                    <span>Как вас зовут</span>
+                    <input name="name" autocomplete="name" required maxlength="200" />
+                  </label>
+                  <label class="field">
+                    <span>Телефон</span>
+                    <input
+                      name="phone"
+                      type="tel"
+                      inputmode="tel"
+                      autocomplete="tel"
+                      required
+                      maxlength="200"
+                    />
+                  </label>
+                  <label class="field field--full">
+                    <span>Комментарий <em>— если нужно</em></span>
+                    <textarea name="comment" rows="3" maxlength="500"></textarea>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="honeypot" aria-hidden="true">
+                <label>Сайт <input name="website" tabindex="-1" autocomplete="off" /></label>
+              </div>
+
+              <div class="form-submit">
+                <button type="submit" class="btn btn--wide" data-submit>
+                  Записаться
+                </button>
+                <p class="form-hint">Подтвердим по телефону, если понадобится.</p>
+              </div>
+
+              <p id="form-message" class="form-message" role="status" aria-live="polite" hidden></p>
+            </form>
+
+            <div class="booking-success" id="booking-success" tabindex="-1" hidden>
+              <p class="eyebrow">Готово</p>
+              <h3>Ждём вас</h3>
+              <p class="booking-success__when" data-success-when></p>
+              <dl class="booking-success__details">
+                <div>
+                  <dt>Код записи</dt>
+                  <dd data-success-code>—</dd>
+                </div>
+                <div>
+                  <dt>Услуга</dt>
+                  <dd data-success-service>—</dd>
+                </div>
+                <div>
+                  <dt>Мастер</dt>
+                  <dd data-success-master>—</dd>
+                </div>
+              </dl>
+              <button type="button" class="btn btn--ghost" data-reset>
+                Записаться ещё
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="contacts section" id="contacts" aria-labelledby="contacts-title">
+        <div class="container contacts__layout">
+          <div class="contacts__copy" data-reveal>
+            <p class="eyebrow">Контакты</p>
+            <h2 id="contacts-title">Москва, адрес — скоро</h2>
+            <p class="section-head__note">
+              Студия работает по записи. Точный адрес появится вместе с
+              открытием.
+            </p>
+            <dl class="contacts__facts">
+              <div>
+                <dt>Часы</dt>
+                <dd>Пн–Сб, 10:00–21:00</dd>
+              </div>
+              <div>
+                <dt>Оплата</dt>
+                <dd>Онлайн — скоро</dd>
+              </div>
+              <div>
+                <dt>Запись</dt>
+                <dd>На сайте, без звонков</dd>
+              </div>
+            </dl>
+            <a class="btn" href="#booking">Выбрать время</a>
+          </div>
+
+          <div class="contacts__map" role="img" aria-label="Карта появится позже">
+            <span class="contacts__map-grid" aria-hidden="true"></span>
+            <span class="contacts__map-dot" aria-hidden="true"></span>
+            <span class="contacts__map-label">Карта скоро</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <a class="brand brand--footer" href="./" aria-label="LUNULA, на главную">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span>LUNULA</span>
+        </a>
+        <nav class="site-footer__nav" aria-label="Подвал">
+          <a href="#masters">Мастера</a>
+          <a href="#services">Услуги</a>
+          <a href="#booking">Запись</a>
+        </nav>
+        <p class="site-footer__note">
+          Демо-студия. Так могло бы быть у вас. © 2026
+        </p>
+        <p class="site-footer__credits">
+          Фото — демо-модели, Unsplash (CC0).
+        </p>
+      </div>
+    </footer>
+
+    <script src="./js/config.js"></script>
+    <script type="module" src="./js/landing.js"></script>
+  </body>
+</html>

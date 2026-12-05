@@ -1,0 +1,188 @@
+/* LUNULA — self-hosted fonts and design tokens shared by admin and Mini App. */
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/golos-text-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Golos Text";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/golos-text-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/lora-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/lora-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poiret One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/poiret-one-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Poiret One";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/poiret-one-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/montserrat-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("./fonts/montserrat-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bone: #f4f1ec;
+  --ink: #141414;
+  --oxblood: #6e1f2a;
+  --oxblood-strong: #571820;
+  --gray-50: #fbfaf7;
+  --gray-100: #f1efe9;
+  --gray-200: #e7e4dc;
+  --gray-300: #d8d4ca;
+  --gray-400: #b8b3a8;
+  --gray-500: #8f8a7f;
+  --gray-600: #6b665c;
+  --gray-700: #4a463f;
+  --gray-800: #2c2a26;
+  --gray-900: #1b1a17;
+  --bg: var(--bone);
+  --surface: var(--gray-50);
+  --surface-2: var(--gray-100);
+  --surface-inverse: var(--ink);
+  --border: var(--gray-300);
+  --border-strong: var(--gray-400);
+  --text: var(--ink);
+  --text-muted: var(--gray-600);
+  --text-inverse: var(--bone);
+  --accent: var(--oxblood);
+  --accent-strong: var(--oxblood-strong);
+  --focus: #0b5fff;
+  --ok: #1f6b45;
+  --warn: #8a5a00;
+  --danger: #a3222f;
+  --font-display: "Lora", "Georgia", "Times New Roman", serif;
+  --font-display-sans: "Poiret One", "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --font-ui: "Montserrat", "Golos Text", "Segoe UI", system-ui, sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
+  --step-4: 2.25rem;
+  --step-5: 3rem;
+  --step-6: clamp(2.9rem, 7.2vw, 6.2rem);
+  --step-7: clamp(4rem, 12vw, 10rem);
+  --lh-display: 1.02;
+  --lh-tight: 1.18;
+  --lh-body: 1.5;
+  --lh-ui: 1.35;
+  --tracking-display: -0.02em;
+  --tracking-caps: 0.14em;
+  --s-3xs: 0.25rem;
+  --s-2xs: 0.5rem;
+  --s-xs: 0.75rem;
+  --s-s: 1rem;
+  --s-m: 1.5rem;
+  --s-l: 2rem;
+  --s-xl: 3rem;
+  --s-2xl: 4rem;
+  --s-3xl: 6rem;
+  --s-4xl: 8rem;
+  --container: 1240px;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+  --r-1: 2px;
+  --r-2: 8px;
+  --r-3: 14px;
+  --r-pill: 999px;
+  --shadow-1: 0 1px 0 rgba(20, 20, 20, 0.04);
+  --shadow-2: 0 12px 32px -18px rgba(20, 20, 20, 0.35);
+  --t-fast: 120ms;
+  --t-base: 180ms;
+  --t-slow: 260ms;
+  --t-signature: 700ms;
+  --e-standard: cubic-bezier(0.2, 0, 0, 1);
+  --e-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Слои */
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-overlay: 1000;
+
+  /* Бренд-палитра направления (D-04, палитра подтверждена 2026-12-05) */
+  --cotton: #edebdd;
+  --cream: #f5dabf;
+  --paper: #f8f5ec;
+  --noir: #161717;
+  --bordo: #6c151e;
+  --cherry: #810100;
+  --maroon: #630000;
+  --green: #0f3d3a;
+  --green-deep: #0a2b29;
+  --surface-2-brand: #e6e0d1;
+  --text-muted-brand: #5b564e;
+}
+
+/* Тема лендинга: cotton/cream, noir, bordo/cherry, green как второй акцент.
+   Mini App и админка используют базовый :root без изменений. */
+[data-theme="landing"] {
+  --bg: var(--cotton);
+  --surface: var(--cotton);
+  --surface-2: var(--cream);
+  --surface-inverse: var(--noir);
+  --border: rgba(22, 23, 23, 0.14);
+  --border-strong: rgba(22, 23, 23, 0.3);
+  --text: var(--noir);
+  --text-muted: var(--text-muted-brand);
+  --text-inverse: var(--cotton);
+  --accent: var(--bordo);
+  --accent-strong: var(--maroon);
+  --accent-2: var(--green);
+  --ok: #0f3d3a;
+  --warn: #8a5a00;
+  --danger: #8f2028;
+  --shadow-1: 0 1px 0 rgba(22, 23, 23, 0.05);
+  --shadow-2: 0 24px 60px -30px rgba(22, 23, 23, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 1ms;
+    --t-base: 1ms;
+    --t-slow: 1ms;
+    --t-signature: 1ms;
+  }
+}

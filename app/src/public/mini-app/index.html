@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f1ec" />
+    <title>LUNULA — запись</title>
+    <link rel="stylesheet" href="/assets/tokens.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="brand">
+        <p class="brand__eyebrow">nail studio · Москва</p>
+        <h1 class="brand__title">LUNULA</h1>
+        <p class="brand__lead">Запись в два касания: услуга, мастер и время.</p>
+      </header>
+
+      <form id="lead-form" class="booking" novalidate>
+        <fieldset class="field">
+          <legend>Услуга</legend>
+          <select id="service" name="service" required aria-describedby="service-hint">
+            <option value="">Выберите услугу</option>
+          </select>
+          <p id="service-hint" class="hint"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Мастер</legend>
+          <select id="master" name="master" required>
+            <option value="">Сначала выберите услугу</option>
+          </select>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Дата</legend>
+          <input id="date" name="date" type="date" required />
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Время</legend>
+          <div id="slots" class="slots" role="group" aria-label="Свободное время">
+            <p class="hint">Выберите мастера и дату.</p>
+          </div>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Контакты</legend>
+          <label>
+            Как вас зовут
+            <input name="name" autocomplete="name" required maxlength="200" />
+          </label>
+          <label>
+            Телефон
+            <input name="phone" type="tel" autocomplete="tel" required maxlength="200" />
+          </label>
+          <label>
+            Комментарий
+            <textarea name="comment" rows="3" maxlength="500"></textarea>
+          </label>
+        </fieldset>
+
+        <div class="honeypot" aria-hidden="true">
+          <label>Сайт <input name="website" tabindex="-1" autocomplete="off" /></label>
+        </div>
+
+        <button type="submit" id="submit" class="btn btn--primary">Записаться</button>
+        <p id="message" class="message" role="status" aria-live="polite" hidden></p>
+      </form>
+    </main>
+    <script src="./telegram-web-app.js"></script>
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>

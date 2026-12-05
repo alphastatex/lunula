@@ -1,8 +1,0 @@
-# Локальная разработка: скопируйте в .dev.vars (не коммитится).
-ENVIRONMENT=development
-ALLOW_DEV_BOOKING=true
-
-# Секреты для локальной проверки Telegram (задайте свои значения):
-# BOT_TOKEN=
-# ADMIN_SESSION_SECRET=
-# TURNSTILE_SECRET=

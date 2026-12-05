@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>LUNULA — CRM</title>
+    <link rel="stylesheet" href="/assets/tokens.css" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="topbar__eyebrow">nail studio</p>
+        <h1 class="topbar__title">LUNULA · CRM</h1>
+      </div>
+      <div class="topbar__actions">
+        <span id="status" class="status" role="status" aria-live="polite"></span>
+        <button type="button" id="logout" class="btn btn--ghost" hidden>Выйти</button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section id="login-view" class="panel panel--narrow">
+        <h2>Вход</h2>
+        <form id="login-form" class="stack">
+          <label>
+            Логин
+            <input id="login" name="login" autocomplete="username" required />
+          </label>
+          <label>
+            Пароль
+            <input id="password" name="password" type="password" autocomplete="current-password" required />
+          </label>
+          <p id="login-error" class="notice notice--error" role="alert" hidden></p>
+          <button type="submit" class="btn btn--primary">Войти</button>
+        </form>
+      </section>
+
+      <section id="app-view" hidden>
+        <nav class="tabs" role="tablist" aria-label="Разделы CRM">
+          <button type="button" class="tab" data-tab="appointments" role="tab" aria-selected="true">Записи</button>
+          <button type="button" class="tab" data-tab="schedule" role="tab" aria-selected="false">График</button>
+          <button type="button" class="tab" data-tab="timeoff" role="tab" aria-selected="false">Блокировки</button>
+        </nav>
+
+        <section data-panel="appointments" class="panel">
+          <div class="filters">
+            <label>С <input type="date" id="from" /></label>
+            <label>По <input type="date" id="to" /></label>
+            <label>Мастер <select id="filter-master"><option value="">Все</option></select></label>
+            <label>Статус
+              <select id="filter-status">
+                <option value="">Все</option>
+                <option value="pending">Ожидает</option>
+                <option value="confirmed">Подтверждена</option>
+                <option value="completed">Завершена</option>
+                <option value="cancelled">Отменена</option>
+                <option value="no_show">Неявка</option>
+              </select>
+            </label>
+            <label>Источник
+              <select id="filter-source">
+                <option value="">Все</option>
+                <option value="web">Сайт</option>
+                <option value="telegram">Telegram</option>
+              </select>
+            </label>
+            <button type="button" id="refresh" class="btn btn--primary">Обновить</button>
+          </div>
+          <div id="appointments" class="cards"></div>
+          <p id="appointments-empty" class="empty" hidden>Записей за выбранный период нет.</p>
+        </section>
+
+        <section data-panel="schedule" class="panel" hidden>
+          <div class="filters">
+            <label>Мастер <select id="schedule-master"></select></label>
+            <button type="button" id="schedule-save" class="btn btn--primary">Сохранить график</button>
+          </div>
+          <div id="schedule-rows" class="schedule"></div>
+        </section>
+
+        <section data-panel="timeoff" class="panel" hidden>
+          <form id="timeoff-form" class="filters">
+            <label>Мастер <select id="timeoff-master"></select></label>
+            <label>Дата <input type="date" id="timeoff-date" required /></label>
+            <label>С <input type="time" id="timeoff-start" value="12:00" required /></label>
+            <label>До <input type="time" id="timeoff-end" value="14:00" required /></label>
+            <label>Причина <input id="timeoff-reason" maxlength="200" placeholder="обед, обучение…" /></label>
+            <button type="submit" class="btn btn--primary">Добавить</button>
+          </form>
+          <div id="timeoff-list" class="cards"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./admin.js" type="module"></script>
+  </body>
+</html>

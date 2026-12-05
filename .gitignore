@@ -1,6 +1,7 @@
 # LUNULA
 node_modules/
 dist/
+*.tgz
 .wrangler/
 .env
 .env.*
@@ -9,3 +10,5 @@ dist/
 .kilo/agent/
 playwright-report/
 test-results/
+lighthouse-report*.json
+.tmp-*
