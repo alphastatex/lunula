@@ -331,7 +331,7 @@ button {
 
 .sticker--free {
   top: 1rem;
-  right: -1.2rem;
+  right: 0;
   left: auto;
   background: var(--rose);
   transform: rotate(7deg);
@@ -396,6 +396,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
+  padding-block: 0.15rem;
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 800;
@@ -1310,7 +1311,7 @@ button {
   font-size: 2.4rem;
   font-weight: 800;
   line-height: 0.9;
-  color: var(--rose);
+  color: var(--plum);
 }
 
 .step-card h3 {
@@ -1910,6 +1911,7 @@ button {
 
 .faq summary {
   position: relative;
+  padding-block: 0.15rem;
   padding-right: 1.5rem;
   font-size: 0.9rem;
   font-weight: 600;
@@ -2076,8 +2078,89 @@ button {
   gap: 1rem;
 }
 
+.site-footer a {
+  padding-block: 0.2rem;
+}
+
 .site-footer a:hover {
   color: var(--rose);
+}
+
+/* ---------- Photo frames: polaroid + chalk + plaster ---------- */
+
+.hero__photo-wrap,
+.bento__item--photo,
+.work:not(.work--note),
+.about__portrait,
+.master__photo {
+  padding: 0.55rem 0.55rem 2.1rem;
+  border: 1px solid var(--plum);
+  background: var(--cream-strong);
+  box-shadow:
+    6px 7px 0 rgba(107, 78, 113, 0.12),
+    var(--shadow-soft);
+}
+
+.hero__photo-wrap {
+  transform: rotate(1.2deg);
+}
+
+.work:not(.work--note) {
+  overflow: visible;
+}
+
+.bento__item--photo {
+  padding: 0.6rem 0.6rem 2.2rem;
+  overflow: visible;
+}
+
+.about__portrait {
+  overflow: visible;
+  border-radius: 0;
+  box-shadow:
+    6px 7px 0 rgba(107, 78, 113, 0.12),
+    var(--shadow-lift);
+  shape-outside: margin-box;
+  shape-margin: 0.6rem;
+}
+
+.master__photo {
+  overflow: visible;
+}
+
+/* Girlie plaster accent */
+.plaster {
+  position: absolute;
+  top: -0.45rem;
+  z-index: 6;
+  width: clamp(3rem, 14%, 4.4rem);
+  height: clamp(1rem, 3.4vw, 1.45rem);
+  border: 1px solid var(--plum);
+  border-radius: 3px;
+  background-color: var(--rose);
+  background-image: radial-gradient(
+    circle,
+    rgba(251, 245, 238, 0.9) 1px,
+    transparent 1.4px
+  );
+  background-size: 7px 7px;
+  box-shadow: 2px 3px 0 rgba(107, 78, 113, 0.14);
+  pointer-events: none;
+}
+
+.plaster--hero {
+  left: 14%;
+  transform: rotate(-7deg);
+}
+
+.plaster--a {
+  left: 12%;
+  transform: rotate(5deg);
+}
+
+.plaster--b {
+  right: 12%;
+  transform: rotate(-5deg);
 }
 
 /* ---------- Motion ---------- */

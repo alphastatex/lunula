@@ -25,7 +25,13 @@
       type="font/woff2"
       crossorigin
     />
-    <link rel="preload" href="./img/photos/hero-hands.webp" as="image" type="image/webp" />
+    <link
+      rel="preload"
+      href="./img/photos/hero-hands.webp"
+      as="image"
+      type="image/webp"
+      fetchpriority="high"
+    />
     <link rel="stylesheet" href="./assets/tokens.css" />
     <link rel="stylesheet" href="./css/landing.css" />
   </head>
@@ -101,6 +107,7 @@
               <span class="sticker sticker--free" aria-hidden="true">
                 ✦ есть окно<br />сегодня 18:30
               </span>
+              <span class="plaster plaster--hero" aria-hidden="true"></span>
             </div>
             <p class="hero__doodle" aria-hidden="true">
               <span>это не сток,<br />это наши руки</span>
@@ -354,6 +361,7 @@
                 <span>нежно · глянец</span>
                 <span class="stars" role="img" aria-label="Оценка 5 из 5">✦✦✦✦✦</span>
               </figcaption>
+              <span class="plaster plaster--a" aria-hidden="true"></span>
             </figure>
 
             <figure class="work work--2">
@@ -384,6 +392,7 @@
                 <span>цвет · настроение</span>
                 <span class="stars" role="img" aria-label="Оценка 5 из 5">✦✦✦✦✦</span>
               </figcaption>
+              <span class="plaster plaster--b" aria-hidden="true"></span>
             </figure>
 
             <figure class="work work--4">
