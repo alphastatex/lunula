@@ -10,14 +10,16 @@ last_verified: 2026-12-05
 
 ## Где мы
 
-- Этап: **H, I, G выполнены; web-booking шаг 1 (API + источник) готов; лендинг
-  v1.7 шаги 1–3 + дизайн-правки выполнены и задеплоен на Pages** (D-24, D-32,
-  D-33, D-34). Контейнер, YDB, релей, бот и webhook подключены; `/start`,
-  запись из Mini App и напоминание проверены end-to-end. Референсы — вне MVP
-  (D-23). Cloudflare удалён из `main`.
-- Live: https://alphastatex.github.io/lunula/ (Pages, auto-deploy); контейнер
-  `/health` ок. Осталось: ревизия с `WEB_BOOKING=true` + `PUBLIC_ORIGINS`,
-  setWebhook, живой E2E web-записи; затем замена фото.
+- Этап: **H, I, G выполнены; web-booking в проде; лендинг v1.7 шаги 1–3 +
+  дизайн-правки задеплоен на Pages** (D-24, D-32, D-33, D-34). Контейнер, YDB,
+  релей, бот и webhook подключены; `/start`, запись из Mini App, напоминание и
+  web-запись с Pages проверены end-to-end. Референсы — вне MVP (D-23).
+  Cloudflare удалён из `main`.
+- Prod: ревизия `bba6nqoolbghtmnhhi5o` на образе `lunula:h4` (`WEB_BOOKING=true`,
+  `PUBLIC_ORIGINS=https://alphastatex.github.io`), `setWebhook` обновлён;
+  `/health` → `repository:"ydb"`, `OPTIONS → 204`, пустой `POST → 400`.
+- Live: https://alphastatex.github.io/lunula/ (Pages, auto-deploy);
+  админка https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/admin/.
 - Последние коммиты: `e02c0ef` (master captions), `025d3bd` (Pages workflow +
   web-booking env), `a296ab9` (polaroid frames), `6f9dba5` (motion),
   `85dfb5f` (marquee → ribbon, emoji → SVG).
@@ -208,22 +210,28 @@ last_verified: 2026-12-05
 - Админка: фильтр «Источник» + поле в карточке; `?source=` валидируется.
 - Тесты: `app` **47/47** (+6). Env-имена в `app/env.example`: `WEB_BOOKING`,
   `PUBLIC_ORIGINS`.
-- Лендинг на Pages — сделан (D-34). Ещё не сделано: `WEB_BOOKING`/
-  `PUBLIC_ORIGINS` на ревизии (скрипт готов), `setWebhook` с новым секретом,
-  живой E2E web-записи.
+- Лендинг на Pages — сделан (D-34).
+- **Prod (2026-12-05):** образы `lunula:h3` и `lunula:h4` собраны из `main`.
+  Важно: `h2` не содержал кода web-booking, поэтому ревизия на нём давала
+  `OPTIONS 404`/`POST 401`; после перехода на `h3` CORS и `source` заработали.
+- Ревизия `bbao9ccqc1vq2sb7b84f` (`h3`): `OPTIONS → 204`, пустой `POST → 400`.
+  Живая web-запись `AF83D162` (7 дек, Аня, «Классический маникюр») → `201`,
+  `source:"web"`; имя искажено (`????`) из-за кодировки PowerShell — это артефакт
+  теста, не приложения. Из Telegram создана `17488CB5` (25 дек 13:15) →
+  `source:"telegram"`.
+- Ревизия `bba6nqoolbghtmnhhi5o` (`h4`): в карточке CRM появилась строка
+  «Дата визита» (`ДД.ММ.ГГГГ · ЧЧ:ММ`), заголовок карточки также переведён на
+  `ДД.ММ.ГГГГ`. Диф `admin.js` — только эта правка (`moscowDateLabel` + строка).
+- `setWebhook` обновлён новым секретом. Записи вне 14-дневного диапазона
+  видны после расширения поля «По» (по умолчанию сегодня … +13 дней).
 
 ## Следующий шаг
 
-1. Ревизия контейнера: `. .\scripts\deploy-revision.ps1` (скрипт уже выставляет
-   `WEB_BOOKING=true`, `PUBLIC_ORIGINS=https://alphastatex.github.io`); нужны
-   `TELEGRAM_CHAT_ID` и пароль админа. После ревизии — `setWebhook` с новым
-   `$webhookSecret`.
-2. Живой E2E: web-запись с Pages (источник «Сайт») и запись из Telegram
-   (источник «Telegram»).
-3. Заменить 8 фото на сгенерированные в едином стиле (рамки/подписи не зависят
+1. Заменить 8 фото на сгенерированные в едином стиле (рамки/подписи не зависят
    от содержимого).
-4. Референсы на YDB (D-23) — отдельный этап.
-5. Финальный коммит/пуш — только по явной просьбе.
+2. Референсы на YDB (D-23) — отдельный этап.
+3. Опционально: отменить/очистить тестовые записи `AF83D162` и `17488CB5`.
+4. Финальный коммит/пуш — только по явной просьбе.
 
 ## Скрипты и операции (шпаргалка)
 
@@ -233,14 +241,16 @@ last_verified: 2026-12-05
 
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 `
-    -Tag h2 -RegistryId crpas08h62b4vgfl7a23 -ImageName lunula `
+    -Tag h4 -RegistryId crpas08h62b4vgfl7a23 -ImageName lunula `
     -VpsHost root@79.137.205.109 `
     -SshKey "$env:USERPROFILE\.ssh\lunula_deploy_ed25519"
   ```
 
   Внутри: `yc iam create-token` → `docker login` на VPS → `tar` → `scp` →
   `scripts/remote-build.sh` (`DOCKER_BUILDKIT=0 docker build/push`) → проверка
-  тега в registry.
+  тега в registry. IAM-токен обрезается, `remote-build.sh` читается без BOM:
+  иначе `docker login` падал на CRLF/BOM. После сборки ревизия — только с
+  `-Image ...:<новый-тег>` (дефолт `deploy-revision.ps1` — `h2`).
 
 - `scripts/deploy-revision.ps1` — ревизия контейнера с env. Запускать
   **dot-source**, чтобы `$webhookSecret` остался в сессии:
