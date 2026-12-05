@@ -6,6 +6,7 @@ param(
   [string]$YdbDatabase = "/ru-central1/b1gt4nu1avqqf74if9vo/etnon2em4t82k352q125",
   [string]$RelayBase = "https://79-137-205-109.sslip.io",
   [string]$MiniAppUrl = "https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/mini-app/",
+  [string]$PublicOrigins = "https://alphastatex.github.io",
   [string]$VpsHost = "root@79.137.205.109",
   [string]$SshKey = "$env:USERPROFILE\.ssh\lunula_deploy_ed25519"
 )
@@ -78,6 +79,8 @@ try {
     ADMIN_PASSWORD_HASH = $adminHash
     SESSION_SECRET = $sessionSecret
     COOKIE_SECURE = "true"
+    WEB_BOOKING = "true"
+    PUBLIC_ORIGINS = $PublicOrigins
     REMINDERS_INTERVAL_MS = "0"
   }
   $envString = ($envMap.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ","
