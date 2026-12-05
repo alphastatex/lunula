@@ -73,6 +73,11 @@ function moscowDate(epochSeconds) {
   return new Date((Number(epochSeconds) + 3 * 3600) * 1000).toISOString().slice(0, 10);
 }
 
+function moscowDateLabel(epochSeconds) {
+  const [year, month, day] = moscowDate(epochSeconds).split("-");
+  return `${day}.${month}.${year}`;
+}
+
 function minutesToTime(minutes) {
   const h = String(Math.floor(minutes / 60)).padStart(2, "0");
   const m = String(minutes % 60).padStart(2, "0");
@@ -114,7 +119,7 @@ function appointmentCard(appointment) {
   head.className = "card__head";
   const when = document.createElement("p");
   when.className = "card__when";
-  when.textContent = `${moscowDate(appointment.slotStart)} · ${moscowTime(appointment.slotStart)}`;
+  when.textContent = `${moscowDateLabel(appointment.slotStart)} · ${moscowTime(appointment.slotStart)}`;
   const badge = document.createElement("span");
   badge.className = `badge badge--${appointment.status}`;
   badge.textContent = STATUS_LABELS[appointment.status] || appointment.status;
@@ -126,6 +131,7 @@ function appointmentCard(appointment) {
     ["Клиент", `${appointment.clientName || "—"} · ${appointment.phone || "—"}`],
     ["Услуга", appointment.serviceName],
     ["Мастер", appointment.masterName],
+    ["Дата визита", `${moscowDateLabel(appointment.slotStart)} · ${moscowTime(appointment.slotStart)}`],
     ["Источник", SOURCE_LABELS[appointment.source] || appointment.source || "—"],
     ["Код", appointment.code],
   ];
