@@ -15,15 +15,15 @@ last_verified: 2026-12-05
   релей, бот и webhook подключены; `/start`, запись из Mini App, напоминание,
   web-запись, референсы из Mini App и с сайта, удаление фото при отмене —
   проверены end-to-end. Cloudflare удалён из `main`.
-- Prod: ревизия `bbagi2n31n67v5v4bqk3` на образе `lunula:h6`
-  (digest `sha256:174a48b5755890542271dbb3776afcb3175ff2ade3817551c71e30083e680e53`;
-  `WEB_BOOKING=true`, `PUBLIC_ORIGINS=https://alphastatex.github.io`),
-  `setWebhook` обновлён; `/health` → `repository:"ydb"`, `ydbReady:true`,
-  `OPTIONS → 204` (включая `PUT`).
+- Prod: ревизия `bba031uap2u0smupt5hq` на образе `lunula:h7`
+  (digest `sha256:8a19825819617214ad927d98e8c3581df7edf340dd5e2f0346a10988d887bcb6`;
+  env сохранён: `WEB_BOOKING=true`, `PUBLIC_ORIGINS=https://alphastatex.github.io`),
+  Mini App в теме лендинга; `/health` → `repository:"ydb"`, `ydbReady:true`;
+  `/api/services` → 200 после прогрева.
 - Live: https://alphastatex.github.io/lunula/ (Pages, auto-deploy);
   админка https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/admin/.
-- Последние коммиты: `ea656bd` (refs UI), `18ce51d` (refs server),
-  `82657cb` (admin theme), `08c2f39` (handoff), `4ba7554` (deploy script).
+- Последние коммиты: `9353643` (Mini App theme), `57fcdec` (mesh-gradient),
+  `49f358e` (фото/стикеры), `ea656bd` (refs UI), `18ce51d` (refs server).
 - Точка возврата: тег `legacy-cloudflare` → `f84b08d`.
 - Новый код: `app/` (Fastify + Mini App + админ-CRM), `functions/tg-webhook-proxy/`,
   `scripts/deploy.ps1`, `scripts/deploy-revision.ps1`,
@@ -304,9 +304,10 @@ last_verified: 2026-12-05
 - Проверки: app **50/50**; mini-app 390/500 — overflow 0, ошибок нет; axe
   фиксирует прежние label-замечания (`#service`, `#date`, `#master` —
   fieldset/legend без `label`, не связано с темой). Скриншоты 390/500.
-- **Деплой:** Mini App живёт в контейнере, поэтому нужен новый образ +
-  ревизия (`scripts/deploy.ps1` → `scripts/deploy-revision.ps1`); пуш в
-  `main` сам по себе не обновляет бота (в отличие от landing/Pages).
+- **Деплой выполнен:** образ `lunula:h7` (digest `sha256:8a1982…`), ревизия
+  `bba031uap2u0smupt5hq` ACTIVE, env сохранён (секреты не перегенерированы);
+  `/health` ok, `/mini-app/` → 200, theme-CSS 200; `/api/services` → 200 (6)
+  после прогрева.
 
 ## Полиш (2026-12-05)
 
@@ -332,10 +333,9 @@ last_verified: 2026-12-05
 1. Шаг 3 выполнен: анимированный `mesh-gradient` в booking-секции, vendor
    subset локально (`landing/js/vendor/paper-shaders/`); `booking.js` и форма
    не менялись.
-2. Записей для очистки не осталось; admin-фикс `#filter-source` live в ревизии
-   `bbagi2n31n67v5v4bqk3` (`lunula:h6`); лендинг и refs-полиш live на Pages.
-3. Mini App: тема лендинга готова в коде; для бота нужен новый образ и
-   ревизия контейнера (пуш `main` её не обновляет).
+2. Ревизия `bba031uap2u0smupt5hq` (`lunula:h7`) ACTIVE: Mini App в теме
+   лендинга; лендинг/mesh-gradient и refs-полиш live на Pages.
+3. Открытых задач по дизайну нет; DB-записей для очистки не осталось.
 4. Коммит/пуш текущих доков — только по явной просьбе.
 
 ## Скрипты и операции (шпаргалка)
