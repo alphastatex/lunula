@@ -550,6 +550,11 @@ export function initBooking() {
 
       if (response.ok && data && data.appointment) {
         showSuccess(data.appointment);
+        window.dispatchEvent(
+          new CustomEvent("lunula:booked", {
+            detail: { appointment: data.appointment, refsToken: data.refsToken || "" },
+          }),
+        );
         return;
       }
 

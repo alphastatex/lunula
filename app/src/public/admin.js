@@ -144,6 +144,24 @@ function appointmentCard(appointment) {
     body.append(dt, dd);
   }
 
+  const refs = document.createElement("div");
+  refs.className = "card__refs";
+  const refList = Array.isArray(appointment.refs) ? appointment.refs : [];
+  for (const ref of refList) {
+    const link = document.createElement("a");
+    link.className = "card__ref";
+    link.href = `/api/admin/appointments/${appointment.id}/refs/${ref.index}`;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const image = document.createElement("img");
+    image.src = link.href;
+    image.alt = `Референс ${ref.index + 1}`;
+    image.loading = "lazy";
+    link.append(image);
+    refs.append(link);
+  }
+  refs.hidden = refList.length === 0;
+
   const actions = document.createElement("div");
   actions.className = "card__actions";
   const addAction = (label, status) => {
@@ -178,7 +196,7 @@ function appointmentCard(appointment) {
   }
   if (!actions.children.length) actions.hidden = true;
 
-  card.append(head, body, actions);
+  card.append(head, body, refs, actions);
   return card;
 }
 

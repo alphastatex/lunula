@@ -6,6 +6,11 @@ const slotsBox = document.getElementById("slots");
 const submit = document.getElementById("submit");
 const message = document.getElementById("message");
 const serviceHint = document.getElementById("service-hint");
+const refsPanel = document.getElementById("refs-panel");
+const refsInput = document.getElementById("refs-input");
+const refsPreviews = document.getElementById("refs-previews");
+const refsSend = document.getElementById("refs-send");
+const refsStatus = document.getElementById("refs-status");
 
 const webApp = window.Telegram && window.Telegram.WebApp;
 if (webApp) {
@@ -21,6 +26,8 @@ const state = {
   services: [],
   masters: [],
   selectedSlot: null,
+  refs: [],
+  appointmentId: "",
 };
 
 function moscowToday() {
@@ -50,6 +57,176 @@ async function api(path, options = {}) {
   }
   return data;
 }
+
+const MAX_REFS = 3;
+const MAX_REF_DIMENSION = 1280;
+const MAX_REF_BYTES = 1024 * 1024;
+const ALLOWED_REF_TYPES = /^image\/(jpeg|png|webp)$/;
+
+function setRefsStatus(text, kind) {
+  if (!text) {
+    refsStatus.hidden = true;
+    refsStatus.textContent = "";
+    return;
+  }
+  refsStatus.textContent = text;
+  refsStatus.className = `message message--${kind}`;
+  refsStatus.hidden = false;
+}
+
+function loadBitmap(file) {
+  if ("createImageBitmap" in window) {
+    return createImageBitmap(file, { imageOrientation: "from-image" }).catch(() =>
+      createImageBitmap(file),
+    );
+  }
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    const url = URL.createObjectURL(file);
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve(image);
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("Не удалось прочитать фото."));
+    };
+    image.src = url;
+  });
+}
+
+function canvasToBlob(canvas, quality) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error("Не удалось сжать фото."))),
+      "image/jpeg",
+      quality,
+    );
+  });
+}
+
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error || new Error("Не удалось прочитать фото."));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function compressRef(file) {
+  const bitmap = await loadBitmap(file);
+  const sourceWidth = bitmap.width || bitmap.naturalWidth;
+  const sourceHeight = bitmap.height || bitmap.naturalHeight;
+  let maxDimension = MAX_REF_DIMENSION;
+  try {
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const scale = Math.min(1, maxDimension / Math.max(sourceWidth, sourceHeight));
+      const width = Math.max(1, Math.round(sourceWidth * scale));
+      const height = Math.max(1, Math.round(sourceHeight * scale));
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const context = canvas.getContext("2d");
+      context.drawImage(bitmap, 0, 0, width, height);
+      const quality = Math.max(0.5, 0.78 - attempt * 0.06);
+      const blob = await canvasToBlob(canvas, quality);
+      if (blob.size <= MAX_REF_BYTES) return await blobToDataUrl(blob);
+      maxDimension = Math.round(maxDimension * 0.8);
+    }
+  } finally {
+    if (typeof bitmap.close === "function") bitmap.close();
+  }
+  throw new Error("Фото слишком большое даже после сжатия.");
+}
+
+function renderRefs() {
+  refsPreviews.replaceChildren();
+  state.refs.forEach((data, index) => {
+    const figure = document.createElement("figure");
+    figure.className = "refs__thumb";
+    const image = document.createElement("img");
+    image.src = data;
+    image.alt = `Референс ${index + 1}`;
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "refs__remove";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", `Удалить фото ${index + 1}`);
+    remove.addEventListener("click", () => {
+      state.refs.splice(index, 1);
+      renderRefs();
+      setRefsStatus("", "");
+    });
+    figure.append(image, remove);
+    refsPreviews.append(figure);
+  });
+  refsSend.disabled = state.refs.length === 0;
+}
+
+function showRefsPanel(appointmentId) {
+  state.appointmentId = appointmentId;
+  state.refs = [];
+  refsInput.value = "";
+  refsInput.disabled = false;
+  refsSend.hidden = false;
+  refsSend.disabled = true;
+  setRefsStatus("", "");
+  renderRefs();
+  refsPanel.hidden = false;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  refsPanel.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+}
+
+refsInput.addEventListener("change", async () => {
+  const picked = [...(refsInput.files || [])];
+  refsInput.value = "";
+  if (!picked.length) return;
+  const room = MAX_REFS - state.refs.length;
+  if (room <= 0) {
+    setRefsStatus("Уже выбрано 3 фото.", "error");
+    return;
+  }
+  setRefsStatus("Сжимаем фото…", "");
+  try {
+    for (const file of picked.slice(0, room)) {
+      if (!ALLOWED_REF_TYPES.test(file.type)) {
+        throw new Error("Поддерживаются JPEG, PNG и WebP.");
+      }
+      state.refs.push(await compressRef(file));
+    }
+    setRefsStatus("", "");
+  } catch (error) {
+    setRefsStatus(error.message || "Не удалось обработать фото.", "error");
+  }
+  renderRefs();
+});
+
+refsSend.addEventListener("click", async () => {
+  if (!state.appointmentId || !state.refs.length) return;
+  refsSend.disabled = true;
+  setRefsStatus("Отправляем…", "");
+  try {
+    await api(`/api/appointments/${state.appointmentId}/refs`, {
+      method: "PUT",
+      body: JSON.stringify({
+        initData: webApp ? webApp.initData || "" : "",
+        refs: state.refs.map((data) => ({ data })),
+      }),
+    });
+    setRefsStatus("Фото отправлены. Спасибо!", "ok");
+    refsInput.disabled = true;
+    refsSend.hidden = true;
+  } catch (error) {
+    const known = {
+      401: "Откройте запись через Telegram-бота и попробуйте снова.",
+      403: "Эта запись вам не принадлежит.",
+      409: "Запись уже отменена.",
+    };
+    setRefsStatus(known[error.status] || error.message || "Не удалось отправить фото.", "error");
+    refsSend.disabled = false;
+  }
+});
 
 function option(value, label) {
   const node = document.createElement("option");
@@ -169,6 +346,8 @@ dateInput.addEventListener("change", loadAvailability);
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   hideMessage();
+  refsPanel.hidden = true;
+  state.appointmentId = "";
 
   const data = new FormData(form);
   const payload = {
@@ -216,6 +395,9 @@ form.addEventListener("submit", async (event) => {
     );
     if (webApp && webApp.HapticFeedback) {
       webApp.HapticFeedback.notificationOccurred("success");
+    }
+    if (result.appointment && result.appointment.id) {
+      showRefsPanel(result.appointment.id);
     }
     await loadServices();
   } catch (error) {

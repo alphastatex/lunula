@@ -395,6 +395,39 @@ textarea:hover {
   font-weight: 500;
 }
 
+.card__refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2xs);
+  margin-bottom: var(--s-s);
+}
+
+.card__ref {
+  display: block;
+  width: 76px;
+  height: 76px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-2);
+  background: var(--surface-2);
+  overflow: hidden;
+  box-shadow: 3px 3px 0 rgba(107, 78, 113, 0.16);
+  transition:
+    transform var(--t-base) var(--e-standard),
+    box-shadow var(--t-base) var(--e-standard);
+}
+
+.card__ref:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 rgba(107, 78, 113, 0.2);
+}
+
+.card__ref img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .card__actions {
   display: flex;
   flex-wrap: wrap;

@@ -746,6 +746,32 @@
                     <dd data-success-master>—</dd>
                   </div>
                 </dl>
+                <div class="success-refs" data-refs hidden>
+                  <h4 class="success-refs__title">Фото-референсы</h4>
+                  <p class="success-refs__hint">
+                    До 3 фото: что нравится или чего избегать. Необязательно.
+                  </p>
+                  <label class="success-refs__pick">
+                    Добавить фото
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      multiple
+                      data-refs-input
+                    />
+                  </label>
+                  <div class="success-refs__previews" data-refs-previews></div>
+                  <button type="button" class="wf-btn" data-refs-send disabled>
+                    Отправить фото
+                  </button>
+                  <p
+                    class="success-refs__status"
+                    role="status"
+                    aria-live="polite"
+                    data-refs-status
+                    hidden
+                  ></p>
+                </div>
                 <button type="button" class="wf-btn" data-reset>Записаться ещё</button>
               </div>
             </div>
@@ -845,5 +871,6 @@
     <script src="./js/config.js"></script>
     <script type="module" src="./js/motion.js"></script>
     <script type="module" src="./js/landing.js"></script>
+    <script type="module" src="./js/refs.js"></script>
   </body>
 </html>

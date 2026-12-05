@@ -438,6 +438,14 @@ test("public API sends CORS headers for allowed origins and handles preflight", 
   assert.equal(preflight.statusCode, 204);
   assert.equal(preflight.headers["access-control-allow-origin"], origin);
 
+  const preflightPut = await app.inject({
+    method: "OPTIONS",
+    url: "/api/appointments/example/refs",
+    headers: { origin, "access-control-request-method": "PUT" },
+  });
+  assert.equal(preflightPut.statusCode, 204);
+  assert.match(preflightPut.headers["access-control-allow-methods"], /PUT/);
+
   const other = await app.inject({
     method: "GET",
     url: "/api/services",

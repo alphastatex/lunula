@@ -42,7 +42,7 @@ export function buildApp(options = {}) {
     if (!origin || !allowedOrigins.has(origin)) return;
     reply.header("access-control-allow-origin", origin);
     reply.header("vary", "Origin");
-    reply.header("access-control-allow-methods", "GET,POST,OPTIONS");
+    reply.header("access-control-allow-methods", "GET,POST,PUT,OPTIONS");
     reply.header(
       "access-control-allow-headers",
       "content-type,x-idempotency-key,x-telegram-init-data",

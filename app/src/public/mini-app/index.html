@@ -67,6 +67,20 @@
         <button type="submit" id="submit" class="btn btn--primary">Записаться</button>
         <p id="message" class="message" role="status" aria-live="polite" hidden></p>
       </form>
+
+      <section id="refs-panel" class="refs" aria-labelledby="refs-title" hidden>
+        <h2 id="refs-title" class="refs__title">Фото-референсы</h2>
+        <p class="hint">До 3 фото: что нравится или чего избегать. Необязательно.</p>
+        <label class="refs__pick">
+          Добавить фото
+          <input id="refs-input" type="file" accept="image/jpeg,image/png,image/webp" multiple />
+        </label>
+        <div id="refs-previews" class="refs__previews"></div>
+        <button type="button" id="refs-send" class="btn btn--primary" disabled>
+          Отправить фото
+        </button>
+        <p id="refs-status" class="message" role="status" aria-live="polite" hidden></p>
+      </section>
     </main>
     <script src="./telegram-web-app.js"></script>
     <script src="./app.js" type="module"></script>
