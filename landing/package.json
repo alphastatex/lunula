@@ -3,8 +3,5 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "LUNULA — статический лендинг (GitHub Pages), без бандлера; Three.js self-host только для hero-сцены",
-  "dependencies": {
-    "three": "0.169.0"
-  }
+  "description": "LUNULA — лендинг (GitHub Pages): anti-grid brutalism × beauty, рабочая форма записи, self-host шрифты и фото"
 }

@@ -1,0 +1,126 @@
+/* LUNULA landing — typography and design tokens.
+   Self-hosted woff2 only; no CDN. Palette: dusty rose / deep plum / warm cream. */
+
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./fonts/playfair-display-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./fonts/playfair-display-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/montserrat-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("./fonts/montserrat-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/caveat-normal-cyrillic.woff2") format("woff2");
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/caveat-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: light;
+
+  --cream: #f5ede4;
+  --cream-strong: #fbf5ee;
+  --rose: #d4a5a5;
+  --rose-soft: #e7c9c5;
+  --plum: #6b4e71;
+  --plum-deep: #4a3550;
+  --ink: #2a1f2d;
+  --ink-soft: #574a5c;
+  --line: #6b4e71;
+  --line-soft: rgba(107, 78, 113, 0.28);
+  --glass: rgba(251, 245, 238, 0.62);
+  --glass-strong: rgba(251, 245, 238, 0.86);
+  --glass-dark: rgba(74, 53, 80, 0.58);
+  --glass-dark-strong: rgba(42, 31, 45, 0.78);
+
+  --font-display: "Playfair Display", "Georgia", "Times New Roman", serif;
+  --font-ui: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --font-hand: "Caveat", "Segoe Script", cursive;
+
+  --step--1: 0.8125rem;
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.375rem;
+  --step-3: 1.75rem;
+  --step-4: 2.25rem;
+  --step-5: clamp(2.4rem, 5vw, 4.2rem);
+  --step-6: clamp(3.2rem, 8vw, 7.4rem);
+  --step-hand: clamp(1.6rem, 3.2vw, 2.6rem);
+
+  --s-3xs: 0.25rem;
+  --s-2xs: 0.5rem;
+  --s-xs: 0.75rem;
+  --s-s: 1rem;
+  --s-m: 1.5rem;
+  --s-l: 2rem;
+  --s-xl: 3rem;
+  --s-2xl: 4rem;
+  --s-3xl: 6rem;
+  --s-4xl: 8rem;
+  --gutter: clamp(1.15rem, 4.5vw, 3.5rem);
+  --container: 1240px;
+
+  --r-sharp: 0px;
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-pill: 999px;
+
+  --shadow-soft: 0 18px 40px rgba(107, 78, 113, 0.15);
+  --shadow-lift: 0 28px 64px rgba(74, 53, 80, 0.24);
+  --shadow-hard: 8px 8px 0 rgba(107, 78, 113, 0.18);
+
+  --t-fast: 140ms;
+  --t-base: 220ms;
+  --t-slow: 360ms;
+  --e-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-overlay: 1000;
+
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+  --hand-underline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 12'%3E%3Cpath d='M2 8C40 2 92 2 198 7' fill='none' stroke='%236B4E71' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 1ms;
+    --t-base: 1ms;
+    --t-slow: 1ms;
+  }
+}

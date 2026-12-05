@@ -1,7 +1,7 @@
-// Сборка статического лендинга LUNULA в dist/ (GitHub Pages, без бандлера).
-// Копирует исходники, шрифты, self-host Three.js и генерирует config.js.
+// Сборка лендинга LUNULA в dist/ (без бандлера).
+// Копирует HTML/CSS/JS, шрифты и фото, генерирует config.js с адресом API.
 
-import { access, cp, mkdir, rm, writeFile, readdir } from "node:fs/promises";
+import { cp, mkdir, rm, writeFile, readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
@@ -26,34 +26,8 @@ async function main() {
   await cp(path.join(src, "index.html"), path.join(out, "index.html"));
   await cp(path.join(src, "css"), path.join(out, "css"), { recursive: true });
   await cp(path.join(src, "js"), path.join(out, "js"), { recursive: true });
+  await cp(path.join(src, "assets"), path.join(out, "assets"), { recursive: true });
   await cp(path.join(src, "img"), path.join(out, "img"), { recursive: true });
-
-  await cp(
-    path.join(root, "app", "src", "public", "assets", "fonts"),
-    path.join(out, "assets", "fonts"),
-    { recursive: true },
-  );
-  await cp(
-    path.join(root, "app", "src", "public", "assets", "tokens.css"),
-    path.join(out, "assets", "tokens.css"),
-  );
-
-  const threeSource = path.join(
-    src,
-    "node_modules",
-    "three",
-    "build",
-    "three.module.js",
-  );
-  try {
-    await access(threeSource);
-  } catch {
-    throw new Error(
-      "three не установлен. Выполни: cd landing; npm install",
-    );
-  }
-  await mkdir(path.join(out, "vendor"), { recursive: true });
-  await cp(threeSource, path.join(out, "vendor", "three.module.js"));
 
   const config = `window.LUNULA_CONFIG = ${JSON.stringify(
     { apiBase, webBooking },
