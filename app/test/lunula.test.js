@@ -445,3 +445,189 @@ test("public API sends CORS headers for allowed origins and handles preflight", 
   });
   assert.equal(other.headers["access-control-allow-origin"], undefined);
 });
+
+function jpegBase64(size = 64) {
+  return Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(size, 7)]).toString(
+    "base64",
+  );
+}
+
+test("web refs upload, admin read and cancel cleanup", async () => {
+  const { app } = makeApp({ webBooking: true });
+  const created = await app.inject({
+    method: "POST",
+    url: "/api/appointments",
+    payload: booking(),
+  });
+  assert.equal(created.statusCode, 201);
+  const body = created.json();
+  assert.ok(body.refsToken);
+  const id = body.appointment.id;
+
+  const put = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    payload: {
+      refsToken: body.refsToken,
+      refs: [{ data: jpegBase64() }, { data: jpegBase64() }],
+    },
+  });
+  assert.equal(put.statusCode, 200);
+  assert.equal(put.json().refs.length, 2);
+  assert.equal(put.json().refs[0].mime, "image/jpeg");
+
+  const admin = { authorization: "Bearer admin-token" };
+  const list = await app.inject({
+    method: "GET",
+    url: `/api/admin/appointments/${id}/refs`,
+    headers: admin,
+  });
+  assert.equal(list.statusCode, 200);
+  assert.equal(list.json().refs.length, 2);
+
+  const image = await app.inject({
+    method: "GET",
+    url: `/api/admin/appointments/${id}/refs/0`,
+    headers: admin,
+  });
+  assert.equal(image.statusCode, 200);
+  assert.match(image.headers["content-type"], /^image\/jpeg/);
+  assert.equal(image.headers["x-content-type-options"], "nosniff");
+
+  const noAuth = await app.inject({
+    method: "GET",
+    url: `/api/admin/appointments/${id}/refs/0`,
+  });
+  assert.equal(noAuth.statusCode, 401);
+
+  const cancel = await app.inject({
+    method: "PATCH",
+    url: `/api/admin/appointments/${id}`,
+    headers: admin,
+    payload: { status: "cancelled" },
+  });
+  assert.equal(cancel.statusCode, 200);
+
+  const after = await app.inject({
+    method: "GET",
+    url: `/api/admin/appointments/${id}/refs`,
+    headers: admin,
+  });
+  assert.deepEqual(after.json().refs, []);
+  const gone = await app.inject({
+    method: "GET",
+    url: `/api/admin/appointments/${id}/refs/0`,
+    headers: admin,
+  });
+  assert.equal(gone.statusCode, 404);
+});
+
+test("refs upload enforces token, ownership, count, mime and size", async () => {
+  const { app } = makeApp({ webBooking: true });
+  const { date, dayStart } = futureWorkday();
+  const first = await app.inject({
+    method: "POST",
+    url: "/api/appointments",
+    payload: booking({ date, slotStart: dayStart + 10 * 3600 }),
+  });
+  const firstBody = first.json();
+  assert.equal(first.statusCode, 201);
+  const id = firstBody.appointment.id;
+
+  const second = await app.inject({
+    method: "POST",
+    url: "/api/appointments",
+    payload: booking({ date, slotStart: dayStart + 11 * 3600 }),
+  });
+  assert.equal(second.statusCode, 201);
+  const secondId = second.json().appointment.id;
+
+  const noToken = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    payload: { refs: [{ data: jpegBase64() }] },
+  });
+  assert.equal(noToken.statusCode, 401);
+
+  const foreign = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${secondId}/refs`,
+    payload: { refsToken: firstBody.refsToken, refs: [{ data: jpegBase64() }] },
+  });
+  assert.equal(foreign.statusCode, 401);
+
+  const many = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    payload: {
+      refsToken: firstBody.refsToken,
+      refs: Array.from({ length: 4 }, () => ({ data: jpegBase64() })),
+    },
+  });
+  assert.equal(many.statusCode, 400);
+
+  const svg = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'></svg>").toString("base64");
+  const badMime = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    payload: { refsToken: firstBody.refsToken, refs: [{ data: svg }] },
+  });
+  assert.equal(badMime.statusCode, 400);
+
+  const big = Buffer.concat([
+    Buffer.from([0xff, 0xd8, 0xff, 0xe0]),
+    Buffer.alloc(1024 * 1024, 1),
+  ]).toString("base64");
+  const tooBig = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    payload: { refsToken: firstBody.refsToken, refs: [{ data: big }] },
+  });
+  assert.equal(tooBig.statusCode, 400);
+});
+
+test("telegram refs require matching initData", async () => {
+  const botToken = "123456:test-token";
+  const { app } = makeApp({ telegramBotToken: botToken, webBooking: true });
+  const initData = signInitData(
+    { auth_date: Math.floor(Date.now() / 1000), user: { id: 777, first_name: "Иван" } },
+    botToken,
+  );
+  const otherInitData = signInitData(
+    { auth_date: Math.floor(Date.now() / 1000), user: { id: 888 } },
+    botToken,
+  );
+  const created = await app.inject({
+    method: "POST",
+    url: "/api/appointments",
+    payload: { ...booking(), initData },
+  });
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.json().appointment.source, "telegram");
+  assert.equal(created.json().refsToken, undefined);
+  const id = created.json().appointment.id;
+
+  const ok = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    headers: { "x-telegram-init-data": initData },
+    payload: { refs: [{ data: jpegBase64() }] },
+  });
+  assert.equal(ok.statusCode, 200);
+  assert.equal(ok.json().refs.length, 1);
+
+  const foreign = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    headers: { "x-telegram-init-data": otherInitData },
+    payload: { refs: [{ data: jpegBase64() }] },
+  });
+  assert.equal(foreign.statusCode, 403);
+
+  const anon = await app.inject({
+    method: "PUT",
+    url: `/api/appointments/${id}/refs`,
+    payload: { refs: [{ data: jpegBase64() }] },
+  });
+  assert.equal(anon.statusCode, 401);
+});

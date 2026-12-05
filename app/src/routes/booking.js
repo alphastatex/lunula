@@ -17,6 +17,12 @@ import { ownerText } from "../lunula/reminders.js";
 import { processDueNotifications } from "../lunula/process-reminders.js";
 import { APPOINTMENT_STATUSES } from "../lunula/status.js";
 import { badRequest, unauthorized, notFound, conflict } from "../lunula/errors.js";
+import {
+  MAX_APPOINTMENT_REFS,
+  createRefsToken,
+  decodeRefData,
+  verifyRefsToken,
+} from "../lunula/refs.js";
 
 function extractInitData(request) {
   const header = request.headers["x-telegram-init-data"];
@@ -184,10 +190,62 @@ export function registerBookingRoutes(app, { config, repository, telegram, log }
       }
     }
 
-    return reply
-      .code(result.created ? 201 : 200)
-      .send({ ok: true, appointment: result.appointment });
+    const payload = { ok: true, appointment: result.appointment };
+    if (identity.source === "web") {
+      payload.refsToken = createRefsToken(config.sessionSecret, result.appointment.id);
+    }
+    return reply.code(result.created ? 201 : 200).send(payload);
   });
+
+  app.put(
+    "/api/appointments/:id/refs",
+    { bodyLimit: 5 * 1024 * 1024 },
+    async (request, reply) => {
+      const id = String(request.params.id || "");
+      const body = request.body || {};
+      const appointment = await repository.getAppointment(id);
+      if (!appointment) throw notFound("Запись не найдена.");
+      if (appointment.status === "cancelled" || appointment.status === "no_show") {
+        return reply.code(409).send({ ok: false, error: "Запись отменена." });
+      }
+
+      let telegramUserId = null;
+      if (config.telegramBotToken) {
+        const raw = extractInitData(request);
+        if (raw) {
+          const verified = verifyInitData(raw, config.telegramBotToken);
+          if (!verified || !verified.user || !verified.user.id) throw unauthorized();
+          telegramUserId = String(verified.user.id);
+          if (
+            !appointment.telegramUserId ||
+            String(appointment.telegramUserId) !== telegramUserId
+          ) {
+            return reply.code(403).send({ ok: false, error: "Эта запись вам не принадлежит." });
+          }
+        }
+      }
+
+      if (telegramUserId == null) {
+        const tokenOk =
+          config.webBooking && verifyRefsToken(config.sessionSecret, id, body.refsToken);
+        if (!tokenOk || appointment.source !== "web") {
+          return reply.code(401).send({ ok: false, error: "unauthorized" });
+        }
+      }
+
+      const rows = Array.isArray(body.refs) ? body.refs : [];
+      if (rows.length > MAX_APPOINTMENT_REFS) {
+        return reply.code(400).send({ ok: false, error: "Можно приложить не больше 3 фото." });
+      }
+      const parsed = rows.map((row, index) => {
+        const decoded = decodeRefData(row && row.data);
+        return { index, mime: decoded.mime, bytes: decoded.bytes };
+      });
+
+      const refs = await repository.replaceAppointmentRefs(id, parsed);
+      return { ok: true, refs };
+    },
+  );
 
   app.get("/api/appointments/me", async (request) => {
     const identity = resolveIdentity(request, config, { required: true });
@@ -222,13 +280,36 @@ export function registerBookingRoutes(app, { config, repository, telegram, log }
       status: query.status,
       source: query.source,
     });
+    for (const appointment of appointments) {
+      appointment.refs = await repository.listAppointmentRefs(appointment.id);
+    }
     return { ok: true, appointments };
   });
 
   app.get("/api/admin/appointments/:id", async (request) => {
     const appointment = await repository.getAppointment(request.params.id);
     if (!appointment) throw notFound("Запись не найдена.");
+    appointment.refs = await repository.listAppointmentRefs(appointment.id);
     return { ok: true, appointment };
+  });
+
+  app.get("/api/admin/appointments/:id/refs", async (request) => {
+    const appointment = await repository.getAppointment(request.params.id);
+    if (!appointment) throw notFound("Запись не найдена.");
+    return { ok: true, refs: await repository.listAppointmentRefs(request.params.id) };
+  });
+
+  app.get("/api/admin/appointments/:id/refs/:index", async (request, reply) => {
+    const index = Number(request.params.index);
+    const ref = Number.isInteger(index)
+      ? await repository.getAppointmentRef(request.params.id, index)
+      : null;
+    if (!ref) throw notFound("Изображение не найдено.");
+    return reply
+      .header("cache-control", "private, no-store")
+      .header("x-content-type-options", "nosniff")
+      .type(ref.mime)
+      .send(ref.bytes);
   });
 
   app.patch("/api/admin/appointments/:id", async (request) => {

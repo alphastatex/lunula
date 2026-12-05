@@ -29,6 +29,7 @@ export function createMemoryRepository() {
   const slots = new Map();
   const idempotency = new Map();
   const notifications = new Map();
+  const refs = new Map();
 
   function slotKey(masterSlug, start) {
     return `${masterSlug}:${start}`;
@@ -90,6 +91,25 @@ export function createMemoryRepository() {
       if (row.appointmentId === appointmentId && row.status === "pending") {
         row.status = "skipped";
       }
+    }
+  }
+
+  function refKey(appointmentId, index) {
+    return `${appointmentId}:${index}`;
+  }
+
+  function refMeta(row) {
+    return {
+      index: Number(row.index),
+      mime: row.mime,
+      size: row.bytes.length,
+      createdAt: Number(row.createdAt),
+    };
+  }
+
+  function deleteRefsFor(appointmentId) {
+    for (const key of [...refs.keys()]) {
+      if (refs.get(key).appointmentId === appointmentId) refs.delete(key);
     }
   }
 
@@ -320,6 +340,7 @@ export function createMemoryRepository() {
       row.updatedAt = nowSeconds();
       releaseSlots(id, row.masterSlug);
       skipPendingReminders(id);
+      deleteRefsFor(id);
       return serializeAppointment(row);
     },
 
@@ -360,7 +381,43 @@ export function createMemoryRepository() {
         releaseSlots(id, row.masterSlug);
         skipPendingReminders(id);
       }
+      if (status === "cancelled" || status === "no_show") {
+        deleteRefsFor(id);
+      }
       return serializeAppointment(row);
+    },
+
+    async listAppointmentRefs(appointmentId) {
+      return [...refs.values()]
+        .filter((row) => row.appointmentId === appointmentId)
+        .sort((a, b) => a.index - b.index)
+        .map(refMeta);
+    },
+
+    async getAppointmentRef(appointmentId, index) {
+      const row = refs.get(refKey(appointmentId, index));
+      return row ? { ...refMeta(row), bytes: Buffer.from(row.bytes) } : null;
+    },
+
+    async replaceAppointmentRefs(appointmentId, rows) {
+      deleteRefsFor(appointmentId);
+      const createdAt = nowSeconds();
+      for (const row of rows) {
+        const index = Number(row.index);
+        refs.set(refKey(appointmentId, index), {
+          appointmentId,
+          index,
+          mime: row.mime,
+          bytes: Buffer.from(row.bytes),
+          createdAt,
+        });
+      }
+      return this.listAppointmentRefs(appointmentId);
+    },
+
+    async deleteAppointmentRefs(appointmentId) {
+      deleteRefsFor(appointmentId);
+      return true;
     },
 
     async getSchedule(masterSlug) {

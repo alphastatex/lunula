@@ -48,6 +48,10 @@ CREATE TABLE IF NOT EXISTS notifications (
   id Utf8, appointmentId Utf8, kind Utf8, scheduledAt Uint64, sentAt Uint64,
   status Utf8, PRIMARY KEY (id)
 );
+CREATE TABLE IF NOT EXISTS appointment_refs (
+  appointmentId Utf8, idx Uint32, mime Utf8, size Uint32, bytes String,
+  createdAt Uint64, PRIMARY KEY (appointmentId, idx)
+);
 `;
 
 function appointmentCode(id) {
@@ -68,6 +72,15 @@ async function collect(resultSets) {
     for await (const row of resultSet.rows) rows.push(row);
   }
   return rows;
+}
+
+function readRefMeta(row) {
+  return {
+    index: Number(row.idx),
+    mime: row.mime,
+    size: Number(row.size),
+    createdAt: Number(row.createdAt),
+  };
 }
 
 function readAppointment(row, service, master) {
@@ -691,6 +704,11 @@ export async function createYdbRepository({ endpoint, database }) {
             WHERE appointmentId = $id AND status = 'pending';`,
           { $id: TypedValues.utf8(id) },
         );
+        await exec(
+          session,
+          `DECLARE $id AS Utf8; DELETE FROM appointment_refs WHERE appointmentId = $id;`,
+          { $id: TypedValues.utf8(id) },
+        );
         return appointment;
       });
     },
@@ -764,7 +782,87 @@ export async function createYdbRepository({ endpoint, database }) {
             { $id: TypedValues.utf8(id) },
           );
         }
+        if (status === "cancelled" || status === "no_show") {
+          await exec(
+            session,
+            `DECLARE $id AS Utf8; DELETE FROM appointment_refs WHERE appointmentId = $id;`,
+            { $id: TypedValues.utf8(id) },
+          );
+        }
         return appointment;
+      });
+    },
+
+    async listAppointmentRefs(appointmentId) {
+      return run(async (session) => {
+        const rows = await query(
+          session,
+          `DECLARE $id AS Utf8;
+           SELECT appointmentId, idx, mime, size, createdAt
+             FROM appointment_refs WHERE appointmentId = $id ORDER BY idx;`,
+          { $id: TypedValues.utf8(appointmentId) },
+        );
+        return rows.map(readRefMeta);
+      });
+    },
+
+    async getAppointmentRef(appointmentId, index) {
+      return run(async (session) => {
+        const rows = await query(
+          session,
+          `DECLARE $id AS Utf8; DECLARE $idx AS Uint32;
+           SELECT appointmentId, idx, mime, size, bytes, createdAt
+             FROM appointment_refs WHERE appointmentId = $id AND idx = $idx;`,
+          { $id: TypedValues.utf8(appointmentId), $idx: TypedValues.uint32(index) },
+        );
+        const row = rows[0];
+        if (!row) return null;
+        return { ...readRefMeta(row), bytes: Buffer.from(row.bytes) };
+      });
+    },
+
+    async replaceAppointmentRefs(appointmentId, refs) {
+      return run(async (session) => {
+        await exec(
+          session,
+          `DECLARE $id AS Utf8; DELETE FROM appointment_refs WHERE appointmentId = $id;`,
+          { $id: TypedValues.utf8(appointmentId) },
+        );
+        const createdAt = nowSeconds();
+        for (const ref of refs) {
+          await exec(
+            session,
+            `DECLARE $id AS Utf8; DECLARE $idx AS Uint32; DECLARE $mime AS Utf8;
+             DECLARE $size AS Uint32; DECLARE $bytes AS String; DECLARE $createdAt AS Uint64;
+             INSERT INTO appointment_refs (appointmentId, idx, mime, size, bytes, createdAt)
+             VALUES ($id, $idx, $mime, $size, $bytes, $createdAt);`,
+            {
+              $id: TypedValues.utf8(appointmentId),
+              $idx: TypedValues.uint32(ref.index),
+              $mime: TypedValues.utf8(ref.mime),
+              $size: TypedValues.uint32(ref.bytes.length),
+              $bytes: TypedValues.bytes(Buffer.from(ref.bytes)),
+              $createdAt: u64(createdAt),
+            },
+          );
+        }
+        return refs.map((ref, position) => ({
+          index: Number(ref.index ?? position),
+          mime: ref.mime,
+          size: ref.bytes.length,
+          createdAt,
+        }));
+      });
+    },
+
+    async deleteAppointmentRefs(appointmentId) {
+      return run(async (session) => {
+        await exec(
+          session,
+          `DECLARE $id AS Utf8; DELETE FROM appointment_refs WHERE appointmentId = $id;`,
+          { $id: TypedValues.utf8(appointmentId) },
+        );
+        return true;
       });
     },
 
