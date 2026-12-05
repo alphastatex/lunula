@@ -10,19 +10,19 @@ last_verified: 2026-12-05
 
 ## Где мы
 
-- Этап: **H, I, G выполнены; web-booking в проде; лендинг v1.7 шаги 1–3 +
-  дизайн-правки задеплоен на Pages** (D-24, D-32, D-33, D-34). Контейнер, YDB,
-  релей, бот и webhook подключены; `/start`, запись из Mini App, напоминание и
-  web-запись с Pages проверены end-to-end. Референсы — вне MVP (D-23).
-  Cloudflare удалён из `main`.
-- Prod: ревизия `bba6nqoolbghtmnhhi5o` на образе `lunula:h4` (`WEB_BOOKING=true`,
-  `PUBLIC_ORIGINS=https://alphastatex.github.io`), `setWebhook` обновлён;
-  `/health` → `repository:"ydb"`, `OPTIONS → 204`, пустой `POST → 400`.
+- Этап: **H, I, G, A (дизайн админки), B (референсы) выполнены; web-booking в
+  проде; лендинг v1.7 задеплоен на Pages** (D-24, D-32–D-36). Контейнер, YDB,
+  релей, бот и webhook подключены; `/start`, запись из Mini App, напоминание,
+  web-запись, референсы из Mini App и с сайта, удаление фото при отмене —
+  проверены end-to-end. Cloudflare удалён из `main`.
+- Prod: ревизия `bbagpcfkdpvnp1b1g159` на образе `lunula:h5`
+  (`WEB_BOOKING=true`, `PUBLIC_ORIGINS=https://alphastatex.github.io`),
+  `setWebhook` обновлён; `/health` → `repository:"ydb"`, `ydbReady:true`,
+  `OPTIONS → 204` (включая `PUT`).
 - Live: https://alphastatex.github.io/lunula/ (Pages, auto-deploy);
   админка https://bbaeql16vgr6ak8jak7k.containers.yandexcloud.net/admin/.
-- Последние коммиты: `e02c0ef` (master captions), `025d3bd` (Pages workflow +
-  web-booking env), `a296ab9` (polaroid frames), `6f9dba5` (motion),
-  `85dfb5f` (marquee → ribbon, emoji → SVG).
+- Последние коммиты: `ea656bd` (refs UI), `18ce51d` (refs server),
+  `82657cb` (admin theme), `08c2f39` (handoff), `4ba7554` (deploy script).
 - Точка возврата: тег `legacy-cloudflare` → `f84b08d`.
 - Новый код: `app/` (Fastify + Mini App + админ-CRM), `functions/tg-webhook-proxy/`,
   `scripts/deploy.ps1`, `scripts/deploy-revision.ps1`,
@@ -225,12 +225,28 @@ last_verified: 2026-12-05
 - `setWebhook` обновлён новым секретом. Записи вне 14-дневного диапазона
   видны после расширения поля «По» (по умолчанию сегодня … +13 дней).
 
+## Референсы (этап B, 2026-12-05)
+
+- D-36: до 3 фото на запись, JPEG/PNG/WebP, клиент сжимает до ≤1280px и ≤1 МБ;
+  сервер проверяет magic bytes и размер; хранение — `appointment_refs`
+  (`appointmentId, idx, mime, size, bytes String, createdAt`).
+- Точки загрузки: Mini App (после успеха, `initData`) и лендинг (после успеха,
+  `refsToken` HMAC TTL 1 ч). Чат-фото боту не делаем.
+- `booking.js`: только аддитивный `CustomEvent("lunula:booked")`; форма и шаги
+  не тронуты; загрузчик — отдельный `landing/js/refs.js`.
+- CRM: миниатюры в карточке (клик — оригинал); чтение только с сессией,
+  `private, no-store`, `nosniff`; CORS разрешает `PUT`.
+- Отмена/неявка удаляет все фото, запись остаётся. Проверено вживую: Mini App и
+  сайт → миниатюры в CRM → отмена → фото исчезли, запись осталась.
+- Тесты: `app` **50/50** (+3 по refs); `build:landing` — **27 файлов**.
+
 ## Следующий шаг
 
 1. Заменить 8 фото на сгенерированные в едином стиле (рамки/подписи не зависят
    от содержимого).
-2. Референсы на YDB (D-23) — отдельный этап.
-3. Опционально: отменить/очистить тестовые записи `AF83D162` и `17488CB5`.
+2. Опционально: отменить/очистить тестовые записи (`AF83D162`, `17488CB5`,
+   `8CD1B2DF` и последние тестовые refs-записи).
+3. Полиш: скрывать file picker после успешной отправки референсов на сайте.
 4. Финальный коммит/пуш — только по явной просьбе.
 
 ## Скрипты и операции (шпаргалка)
@@ -241,7 +257,7 @@ last_verified: 2026-12-05
 
   ```powershell
   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\deploy.ps1 `
-    -Tag h4 -RegistryId crpas08h62b4vgfl7a23 -ImageName lunula `
+    -Tag h5 -RegistryId crpas08h62b4vgfl7a23 -ImageName lunula `
     -VpsHost root@79.137.205.109 `
     -SshKey "$env:USERPROFILE\.ssh\lunula_deploy_ed25519"
   ```
